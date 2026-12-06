@@ -38,6 +38,8 @@ def plain_line(d, cx, y, t, f, ink=INK):
 def paste_char(img, name, box_h, cx, bottom):
     c = Image.open(CHAR + name).convert('RGBA')
     bb = c.getbbox(); c = c.crop(bb)
+    if c.height / c.width > 1.15:  # 전신 포즈면 크게 키우고 무릎 아래는 화면 밖으로
+        box_h = int(box_h * 1.5); bottom = bottom + int(box_h * 0.28)
     r = box_h / c.height; c = c.resize((int(c.width * r), box_h), Image.LANCZOS)
     img.paste(c, (int(cx - c.width / 2), bottom - box_h), c)
 
