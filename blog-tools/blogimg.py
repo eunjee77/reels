@@ -201,7 +201,7 @@ def icons3(out, title_lines, items, banner=None, char=None):
     img.save(out, quality=92)
 
 
-def scene(out, bg, title_lines, banner, char, char_h=None, side=None):
+def scene(out, bg, title_lines, banner, char, char_h=None, side=None, box_alpha=95):
     """배경 있는 그림(측정실 등)을 화면 가득 깔고, 캐릭터를 합성한 뒤 제목을 맨 위에 올림"""
     img = Image.new('RGB', (S, S), BG)
     b = Image.open(CHAR + bg).convert('RGB')
@@ -214,7 +214,7 @@ def scene(out, bg, title_lines, banner, char, char_h=None, side=None):
     cx = S * 0.72 if side == 'right' else S * 0.28
     paste_top(img, char, y_end - 10, cx, max_w=int(S * 0.6))
     d = ImageDraw.Draw(img, 'RGBA')
-    d.rounded_rectangle((SAFE_X - 60, SAFE_TOP - 70, S - SAFE_X + 60, y_end + 24), radius=36, fill=(250, 250, 247, 225))
+    d.rounded_rectangle((SAFE_X - 60, SAFE_TOP - 70, S - SAFE_X + 60, y_end + 24), radius=36, fill=(250, 250, 247, box_alpha))  # 반투명 흰 상자: 배경이 비쳐 보이게 (글자는 흰 테두리로 가독성 유지)
     title_block(d, SAFE_TOP - 30, title_lines, banner, size=124)
     img.save(out, quality=92)
 
@@ -233,5 +233,5 @@ if __name__ == '__main__':
         elif s['type'] == 'icons3':
             icons3(s['out'], s['title'], s['items'], s.get('banner'), s.get('char'))
         elif s['type'] == 'scene':
-            scene(s['out'], s['bg'], s['title'], s.get('banner'), s['char'], s.get('char_h'), s.get('side'))
+            scene(s['out'], s['bg'], s['title'], s.get('banner'), s['char'], s.get('char_h'), s.get('side'), s.get('box_alpha', 95))
         print('made', s['out'])
