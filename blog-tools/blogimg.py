@@ -8,10 +8,24 @@ BOLD = '/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc'
 import json
 CHAR = os.environ.get('CHAR_DIR', '/mnt/user-data/uploads/비포에프터/치비캐릭터/')
 S = 1080
+SAFE_X = 100   # 좌우 여백(썸네일 잘림 방지)
+SAFE_TOP = 110  # 위 여백
+LEAD = 1.06    # 행간(글자 크기 대비) — 좁게
 
 
 def font(p, size):
     return ImageFont.truetype(p, size, index=1)
+
+
+def fit_font(d, lines, path, start, maxw):
+    """가장 긴 줄이 maxw 안에 들어오도록 글자 크기 자동 조절"""
+    size = start
+    while size > 40:
+        f = font(path, size)
+        if max(text_w(d, t, f)[0] for t in lines) <= maxw:
+            return f, size
+        size -= 4
+    return font(path, size), size
 
 
 def text_w(d, t, f):
@@ -44,42 +58,38 @@ def paste_char(img, name, box_h, cx, bottom):
     img.paste(c, (int(cx - c.width / 2), bottom - box_h), c)
 
 
-def thumb(out, title_lines, banner, char, char_h=560, prop=None):
+def thumb(out, title_lines, banner, char, char_h=520, prop=None):
     img = Image.new('RGB', (S, S), BG); d = ImageDraw.Draw(img)
-    f1 = font(BLACK, 92); f2 = font(BLACK, 88)
-    y = 90
-    for t in title_lines:
-        y = plain_line(d, S / 2, y, t, f1) + 22
-    y = banner_line(d, S / 2, y + 10, banner, f2)
-    d.line((300, y + 34, 780, y + 34), fill=GRAY, width=6)
-    paste_char(img, char, char_h, S / 2 if not prop else S * 0.38, S)
+    y = title_block(d, SAFE_TOP, title_lines, banner, size=128)
+    room = S - y - 30
+    paste_char(img, char, min(char_h, room), S / 2 if not prop else S * 0.38, S)
     if prop:
-        paste_fit(img, prop, (int(S * 0.62), S - 420, S - 60, S - 60))
+        paste_fit(img, prop, (int(S * 0.6), S - min(380, room), S - SAFE_X, S - 50))
     img.save(out, quality=92)
 
 
-def checklist(out, title_hi, title_rest, items, char, char_h=520):
+def checklist(out, title_hi, title_rest, items, char, char_h=360):
     img = Image.new('RGB', (S, S), BG); d = ImageDraw.Draw(img)
-    fT = font(BLACK, 84); fI = font(BLACK, 50); fN = font(BLACK, 44)
-    # 제목: 노란 배너 단어 + 나머지
+    fT = font(BLACK, 112)
     w1, h1, o1 = text_w(d, title_hi, fT); w2, _, _ = text_w(d, ' ' + title_rest, fT)
-    x = S / 2 - (w1 + 56 + w2) / 2; y = 70
-    d.rounded_rectangle((x, y, x + w1 + 56, y + h1 + 28), radius=18, fill=YEL)
+    x = S / 2 - (w1 + 56 + w2) / 2; y = SAFE_TOP - 10
+    d.rounded_rectangle((x, y, x + w1 + 56, y + h1 + 28), radius=20, fill=YEL)
     d.text((x + 28, y + 14 - o1), title_hi, font=fT, fill=INK)
     d.text((x + w1 + 56, y + 14 - o1), ' ' + title_rest, font=fT, fill=INK)
-    y = y + h1 + 130
-    cw = 640; cx0 = 70
+    y = y + h1 + 70
+    cx0 = SAFE_X - 40; cw = 700
+    fI, _ = fit_font(d, items, BLACK, 64, cw - 150)
+    fN = font(BLACK, 52)
     for i, t in enumerate(items, 1):
-        d.rounded_rectangle((cx0, y, cx0 + cw, y + 170), radius=28, fill=GRAY)
-        d.ellipse((cx0 + 26, y + 49, cx0 + 98, y + 121), fill=INK)
+        d.rounded_rectangle((cx0, y, cx0 + cw, y + 180), radius=30, fill=GRAY)
+        d.ellipse((cx0 + 26, y + 50, cx0 + 106, y + 130), fill=INK)
         nw, nh, no = text_w(d, str(i), fN)
-        d.text((cx0 + 62 - nw / 2, y + 85 - nh / 2 - no), str(i), font=fN, fill=YEL)
+        d.text((cx0 + 66 - nw / 2, y + 90 - nh / 2 - no), str(i), font=fN, fill=YEL)
         tw, th, to = text_w(d, t, fI)
-        d.text((cx0 + 126, y + 85 - th / 2 - to), t, font=fI, fill=INK)
-        y += 215
-    paste_char(img, char, char_h, 880, S - 30)
+        d.text((cx0 + 130, y + 90 - th / 2 - to), t, font=fI, fill=INK)
+        y += 205
+    paste_char(img, char, char_h, 960, S - 20)
     img.save(out, quality=92)
-
 
 def paste_fit(img, name, box, align='center'):
     """box=(x0,y0,x1,y1) 안에 비율 유지해서 넣기"""
@@ -90,39 +100,44 @@ def paste_fit(img, name, box, align='center'):
     img.paste(c, (x, y), c)
 
 
-def title_block(d, y, title_lines, banner=None, size=84):
-    f1 = font(BLACK, size)
+def title_block(d, y, title_lines, banner=None, size=118):
+    """굵은 제목(행간 좁게) + 노란 배너. 화면 안전구역 안에서 자동 크기 조절"""
+    maxw = S - SAFE_X * 2
+    f1, sz = fit_font(d, title_lines, BLACK, size, maxw)
     for t in title_lines:
-        y = plain_line(d, S / 2, y, t, f1) + 20
+        w, h, off = text_w(d, t, f1)
+        d.text((S / 2 - w / 2, y - off), t, font=f1, fill=INK)
+        y += int(sz * LEAD)
     if banner:
-        y = banner_line(d, S / 2, y + 6, banner, font(BLACK, size - 4))
+        fb, bsz = fit_font(d, [banner], BLACK, sz, maxw - 60)
+        y = banner_line(d, S / 2, y + 14, banner, fb, pad=(30, 12))
     return y
 
 
 def compare(out, title_lines, left, right, good='left'):
     """좌우 비교: left/right = {"char":파일,"label":"글자"} — good 쪽에 O, 반대쪽에 X"""
     img = Image.new('RGB', (S, S), BG); d = ImageDraw.Draw(img)
-    y = title_block(d, 60, title_lines, size=76) + 30
-    fL = font(BLACK, 50); fB = font(BLACK, 64)
+    y = title_block(d, SAFE_TOP - 20, title_lines, size=104) + 30
+    fL = font(BLACK, 62); fB = font(BLACK, 70)
     for i, side in enumerate([left, right]):
         x0 = 40 + i * 520; x1 = x0 + 480
-        d.rounded_rectangle((x0, y, x1, S - 40), radius=36, fill=GRAY)
-        paste_fit(img, side['char'], (x0 + 30, y + 110, x1 - 30, S - 150), align='bottom')
+        d.rounded_rectangle((x0, y, x1, S - 70), radius=36, fill=GRAY)
+        paste_fit(img, side['char'], (x0 + 30, y + 110, x1 - 30, S - 180), align='bottom')
         ok = (good == 'left') == (i == 0)
         cx = (x0 + x1) / 2
         d.ellipse((cx - 44, y + 24, cx + 44, y + 112), fill=YEL if ok else INK)
         mark = 'O' if ok else 'X'
         w, h, o = text_w(d, mark, fB); d.text((cx - w / 2, y + 68 - h / 2 - o), mark, font=fB, fill=INK if ok else BG)
-        banner_line(d, cx, S - 135, side['label'], fL, fill=YEL if ok else BG)
+        banner_line(d, cx, S - 165, side['label'], fL, fill=YEL if ok else BG)
     img.save(out, quality=92)
 
 
 def icons3(out, title_lines, items, banner=None, char=None):
     """아이콘 3개 + 짧은 설명: items=[{"icon":"소품/파일.png","cap":"글자"},...]"""
     img = Image.new('RGB', (S, S), BG); d = ImageDraw.Draw(img)
-    y = title_block(d, 70, title_lines, banner, size=80) + 50
-    fC = font(BLACK, 44)
-    bottom = S - (330 if char else 80)
+    y = title_block(d, SAFE_TOP - 20, title_lines, banner, size=104) + 40
+    fC, _ = fit_font(d, [it['cap'] for it in items[:3]], BLACK, 58, 290)
+    bottom = S - (330 if char else 90)
     for i, it in enumerate(items[:3]):
         x0 = 40 + i * 340; x1 = x0 + 320
         d.rounded_rectangle((x0, y, x1, bottom), radius=32, fill=GRAY)
