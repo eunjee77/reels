@@ -7,6 +7,18 @@ BLACK = '/usr/share/fonts/opentype/noto/NotoSansCJK-Black.ttc'
 BOLD = '/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc'
 import json
 CHAR = os.environ.get('CHAR_DIR', '/mnt/user-data/uploads/비포에프터/치비캐릭터/')
+try:
+    FACING = json.load(open(os.path.join(os.path.dirname(__file__), 'assets.json'), encoding='utf-8')).get('facing', {})
+except Exception:
+    FACING = {}
+
+
+def auto_side(char, given=None, default='left'):
+    """캐릭터가 내용 쪽을 바라보도록 놓일 자리(left/right) 결정"""
+    if given:
+        return given
+    f = FACING.get(char, 'front')
+    return 'left' if f == 'right' else 'right' if f == 'left' else default
 S = 1080
 SAFE_X = 100   # 좌우 여백(썸네일 잘림 방지)
 SAFE_TOP = 110  # 위 여백
@@ -58,18 +70,24 @@ def paste_char(img, name, box_h, cx, bottom):
     img.paste(c, (int(cx - c.width / 2), bottom - box_h), c)
 
 
-def thumb(out, title_lines, banner, char, char_h=520, prop=None):
+def thumb(out, title_lines, banner, char, char_h=520, prop=None, side=None):
     img = Image.new('RGB', (S, S), BG); d = ImageDraw.Draw(img)
     y = title_block(d, SAFE_TOP, title_lines, banner, size=128)
     room = S - y - 30
-    paste_char(img, char, min(char_h, room), S / 2 if not prop else S * 0.38, S)
-    if prop:
-        paste_fit(img, prop, (int(S * 0.6), S - min(380, room), S - SAFE_X, S - 50))
+    if not prop:
+        cx = S / 2 if not side else (S * 0.36 if side == 'left' else S * 0.64)
+        paste_char(img, char, min(char_h, room), cx, S)
+    else:
+        sd = auto_side(char, side, 'left')
+        paste_char(img, char, min(char_h, room), S * 0.36 if sd == 'left' else S * 0.64, S)
+        px = (int(S * 0.6), S - SAFE_X) if sd == 'left' else (SAFE_X, int(S * 0.4))
+        paste_fit(img, prop, (px[0], S - min(380, room), px[1], S - 50))
     img.save(out, quality=92)
 
 
-def checklist(out, title_hi, title_rest, items, char, char_h=500, side='left'):
-    """자가진단 카드. 캐릭터는 기본 왼쪽 아래, 체크 카드는 오른쪽"""
+def checklist(out, title_hi, title_rest, items, char, char_h=500, side=None):
+    """자가진단 카드. 캐릭터가 카드 쪽을 보게 자동 배치"""
+    side = auto_side(char, side, 'left')
     img = Image.new('RGB', (S, S), BG); d = ImageDraw.Draw(img)
     fT = font(BLACK, 112)
     w1, h1, o1 = text_w(d, title_hi, fT); w2, _, _ = text_w(d, ' ' + title_rest, fT)
@@ -155,7 +173,7 @@ def icons3(out, title_lines, items, banner=None, char=None):
     img.save(out, quality=92)
 
 
-def scene(out, bg, title_lines, banner, char, char_h=560, side='right'):
+def scene(out, bg, title_lines, banner, char, char_h=560, side=None):
     """배경 있는 그림(측정실 등)을 화면 가득 깔고, 위에 제목·캐릭터를 합성"""
     img = Image.new('RGB', (S, S), BG)
     b = Image.open(CHAR + bg).convert('RGB')
@@ -168,6 +186,7 @@ def scene(out, bg, title_lines, banner, char, char_h=560, side='right'):
     y_end = title_block(td, SAFE_TOP, title_lines, banner, size=112)
     d.rounded_rectangle((SAFE_X - 40, SAFE_TOP - 40, S - SAFE_X + 40, y_end + 30), radius=36, fill=(250, 250, 247, 225))
     title_block(d, SAFE_TOP, title_lines, banner, size=112)
+    side = auto_side(char, side, 'right')
     cx = S * 0.72 if side == 'right' else S * 0.28
     paste_char(img, char, min(char_h, S - y_end - 40), cx, S)
     img.save(out, quality=92)
@@ -180,13 +199,13 @@ if __name__ == '__main__':
     spec = json.load(open(sys.argv[1], encoding='utf-8'))
     for s in spec:
         if s['type'] == 'thumb':
-            thumb(s['out'], s['title'], s['banner'], s['char'], s.get('char_h', 560), s.get('prop'))
+            thumb(s['out'], s['title'], s['banner'], s['char'], s.get('char_h', 520), s.get('prop'), s.get('side'))
         elif s['type'] == 'checklist':
-            checklist(s['out'], s['hi'], s['rest'], s['items'], s['char'], s.get('char_h', 500), s.get('side', 'left'))
+            checklist(s['out'], s['hi'], s['rest'], s['items'], s['char'], s.get('char_h', 500), s.get('side'))
         elif s['type'] == 'compare':
             compare(s['out'], s['title'], s['left'], s['right'], s.get('good', 'left'))
         elif s['type'] == 'icons3':
             icons3(s['out'], s['title'], s['items'], s.get('banner'), s.get('char'))
         elif s['type'] == 'scene':
-            scene(s['out'], s['bg'], s['title'], s.get('banner'), s['char'], s.get('char_h', 560), s.get('side', 'right'))
+            scene(s['out'], s['bg'], s['title'], s.get('banner'), s['char'], s.get('char_h', 560), s.get('side'))
         print('made', s['out'])

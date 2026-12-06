@@ -12,3 +12,6 @@
 - `scene` : bg(배경 있는 그림), title, (선택) banner, char, (선택) side — 배경 그림 위에 제목 상자 + 캐릭터 합성
 - 배경이 있는 그림은 assets.json 의 backgrounds — 단독 소품으로 쓰지 말고 scene 배경으로 씀
 - 캐릭터·소품 설명은 `assets.json` (파일 이름이 ChatGPT 날짜로 된 것도 여기서 무슨 포즈인지 확인)
+
+## 캐릭터 방향
+- assets.json 의 facing(바라보는 방향)에 따라 checklist·scene·thumb(+prop)는 캐릭터가 내용 쪽을 보도록 자동 배치. 소품 없는 썸네일은 가운데. 캐릭터 좌우 반전 금지(명찰 글씨). 새 포즈는 직접 보고 spec 에 side 지정.
