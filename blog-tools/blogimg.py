@@ -68,7 +68,8 @@ def thumb(out, title_lines, banner, char, char_h=520, prop=None):
     img.save(out, quality=92)
 
 
-def checklist(out, title_hi, title_rest, items, char, char_h=360):
+def checklist(out, title_hi, title_rest, items, char, char_h=500, side='left'):
+    """자가진단 카드. 캐릭터는 기본 왼쪽 아래, 체크 카드는 오른쪽"""
     img = Image.new('RGB', (S, S), BG); d = ImageDraw.Draw(img)
     fT = font(BLACK, 112)
     w1, h1, o1 = text_w(d, title_hi, fT); w2, _, _ = text_w(d, ' ' + title_rest, fT)
@@ -77,7 +78,8 @@ def checklist(out, title_hi, title_rest, items, char, char_h=360):
     d.text((x + 28, y + 14 - o1), title_hi, font=fT, fill=INK)
     d.text((x + w1 + 56, y + 14 - o1), ' ' + title_rest, font=fT, fill=INK)
     y = y + h1 + 70
-    cx0 = SAFE_X - 40; cw = 700
+    cw = 600
+    cx0 = S - SAFE_X + 50 - cw if side == 'left' else SAFE_X - 40
     fI, _ = fit_font(d, items, BLACK, 64, cw - 150)
     fN = font(BLACK, 52)
     for i, t in enumerate(items, 1):
@@ -88,7 +90,12 @@ def checklist(out, title_hi, title_rest, items, char, char_h=360):
         tw, th, to = text_w(d, t, fI)
         d.text((cx0 + 130, y + 90 - th / 2 - to), t, font=fI, fill=INK)
         y += 205
-    paste_char(img, char, char_h, 960, S - 20)
+    # 캐릭터: 카드 옆 빈 칸 가운데
+    free = (10, cx0 + 30) if side == 'left' else (cx0 + cw - 30, S - 10)
+    c = Image.open(CHAR + char).convert('RGBA'); c = c.crop(c.getbbox())
+    r = min(char_h / c.height, (free[1] - free[0]) / c.width)
+    c = c.resize((int(c.width * r), int(c.height * r)), Image.LANCZOS)
+    img.paste(c, (int((free[0] + free[1]) / 2 - c.width / 2), S - c.height - 20), c)
     img.save(out, quality=92)
 
 def paste_fit(img, name, box, align='center'):
@@ -175,7 +182,7 @@ if __name__ == '__main__':
         if s['type'] == 'thumb':
             thumb(s['out'], s['title'], s['banner'], s['char'], s.get('char_h', 560), s.get('prop'))
         elif s['type'] == 'checklist':
-            checklist(s['out'], s['hi'], s['rest'], s['items'], s['char'], s.get('char_h', 520))
+            checklist(s['out'], s['hi'], s['rest'], s['items'], s['char'], s.get('char_h', 500), s.get('side', 'left'))
         elif s['type'] == 'compare':
             compare(s['out'], s['title'], s['left'], s['right'], s.get('good', 'left'))
         elif s['type'] == 'icons3':
