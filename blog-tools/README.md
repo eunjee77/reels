@@ -9,4 +9,6 @@
 - `checklist` : hi, rest, items(3개), char — 자가진단·체크 카드
 - `compare` : title, left{char,label}, right{char,label}, good("left"/"right") — 바른 자세 vs 나쁜 자세 O/X 비교
 - `icons3` : title, (선택) banner, items[{icon,cap}]×3, (선택) char — 원인·습관 3가지 아이콘 카드
+- `scene` : bg(배경 있는 그림), title, (선택) banner, char, (선택) side — 배경 그림 위에 제목 상자 + 캐릭터 합성
+- 배경이 있는 그림은 assets.json 의 backgrounds — 단독 소품으로 쓰지 말고 scene 배경으로 씀
 - 캐릭터·소품 설명은 `assets.json` (파일 이름이 ChatGPT 날짜로 된 것도 여기서 무슨 포즈인지 확인)

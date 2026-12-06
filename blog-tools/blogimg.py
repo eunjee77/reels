@@ -148,6 +148,24 @@ def icons3(out, title_lines, items, banner=None, char=None):
     img.save(out, quality=92)
 
 
+def scene(out, bg, title_lines, banner, char, char_h=560, side='right'):
+    """배경 있는 그림(측정실 등)을 화면 가득 깔고, 위에 제목·캐릭터를 합성"""
+    img = Image.new('RGB', (S, S), BG)
+    b = Image.open(CHAR + bg).convert('RGB')
+    r = max(S / b.width, S / b.height); b = b.resize((int(b.width * r), int(b.height * r)), Image.LANCZOS)
+    b = b.crop(((b.width - S) // 2, (b.height - S) // 2, (b.width - S) // 2 + S, (b.height - S) // 2 + S))
+    img.paste(b, (0, 0))
+    d = ImageDraw.Draw(img, 'RGBA')
+    # 제목 뒤 반투명 흰 상자(배경 위에서도 글씨가 잘 보이게)
+    tmp = Image.new('RGB', (S, S)); td = ImageDraw.Draw(tmp)
+    y_end = title_block(td, SAFE_TOP, title_lines, banner, size=112)
+    d.rounded_rectangle((SAFE_X - 40, SAFE_TOP - 40, S - SAFE_X + 40, y_end + 30), radius=36, fill=(250, 250, 247, 225))
+    title_block(d, SAFE_TOP, title_lines, banner, size=112)
+    cx = S * 0.72 if side == 'right' else S * 0.28
+    paste_char(img, char, min(char_h, S - y_end - 40), cx, S)
+    img.save(out, quality=92)
+
+
 if __name__ == '__main__':
     # 사용법: python3 blogimg.py spec.json
     # spec = [{"type":"thumb","out":"a.jpg","title":["줄1","줄2"],"banner":"키워드","char":"파일.png"},
@@ -162,4 +180,6 @@ if __name__ == '__main__':
             compare(s['out'], s['title'], s['left'], s['right'], s.get('good', 'left'))
         elif s['type'] == 'icons3':
             icons3(s['out'], s['title'], s['items'], s.get('banner'), s.get('char'))
+        elif s['type'] == 'scene':
+            scene(s['out'], s['bg'], s['title'], s.get('banner'), s['char'], s.get('char_h', 560), s.get('side', 'right'))
         print('made', s['out'])
