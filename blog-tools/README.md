@@ -3,3 +3,10 @@
 - `blogimg.py` : 브랜드 색(#FAFAF7 / #242424 / #E8E8E5 / #F2CB45)으로 썸네일·체크리스트 카드(1080×1080)를 만든다. 캐릭터는 `CHAR_DIR`(기본: 비포에프터\치비캐릭터 를 stage 한 경로)의 투명 PNG.
 - 만든 이미지는 `blog-img/<날짜_주제>/` 에 올리고 `https://raw.githubusercontent.com/eunjee77/reels/main/blog-img/...` 주소를 업리카 media_from_url 로 넘긴다.
 - `blog-img/` 안 파일은 매주 일요일 정리 작업이 7일 지난 것을 지운다.
+
+## 카드 종류 (spec.json 의 type)
+- `thumb` : title(2줄), banner, char, (선택) prop — 썸네일
+- `checklist` : hi, rest, items(3개), char — 자가진단·체크 카드
+- `compare` : title, left{char,label}, right{char,label}, good("left"/"right") — 바른 자세 vs 나쁜 자세 O/X 비교
+- `icons3` : title, (선택) banner, items[{icon,cap}]×3, (선택) char — 원인·습관 3가지 아이콘 카드
+- 캐릭터·소품 설명은 `assets.json` (파일 이름이 ChatGPT 날짜로 된 것도 여기서 무슨 포즈인지 확인)
