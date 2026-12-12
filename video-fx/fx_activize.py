@@ -420,11 +420,10 @@ def build():
     def tp(spr): return TOP + spr.shape[0] / 2
     P = 1.5
     hook = mk(1.15, head_card, [("커피로 버티는 오후", False)], [("진짜 필요한 건 ", False), ("따로 있어요", True)])
-    L.append(E(hook, 0.0, 5.7, 540, tp(hook), anim="none"))
     TOP2 = 150
     def tp2(spr): return TOP2 + spr.shape[0] / 2
     ttl = mk(1.15, head_card, [("액티바이즈가", False)], [("도움 되는 이유 ", False), ("3가지", True)], size=76)
-    L.append(E(ttl, 5.7, 74.7, 540, tp2(ttl)))
+    L.append(E(ttl, 1.7, 74.7, 540, tp2(ttl)))
     CY = TOP2 + ttl.shape[0] + 50
     # checklist (left)
     items = [("에너지 대사", 10.9), ("수분 보충", 27.1), ("활력·집중", 38.3)]
