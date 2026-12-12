@@ -333,26 +333,28 @@ def ease_back(p):
 
 
 def head_card(l1segs, l2segs, badge=None, size=64, sub=None):
-    w = 900; h = 230 if not sub else 270
+    r = size / 64
+    w = 900; h = int((230 if not sub else 270) * r)
     im, d = canvas(w, h)
     shadow_box(d, [10 * S, 10 * S, (w - 14) * S, (h - 18) * S], 26 * S, WHITE + (240,))
     f = font(size)
-    rich_line(d, (w - 4) * S / 2, 24 * S, l1segs, f)
+    rich_line(d, (w - 4) * S / 2, 24 * r * S, l1segs, f)
+    y2 = 112 * r * S
     if badge:
-        bw = tw(badge, font(40)) + 36 * S
-        f2segs = l2segs
-        full = "".join(t for t, _ in f2segs)
+        fb = font(int(40 * r))
+        bw = tw(badge, fb) + 36 * S
+        full = "".join(t for t, _ in l2segs)
         lw = f.getlength(full)
         total = lw + 18 * S + bw
         x0 = (w - 4) * S / 2 - total / 2
-        rich_line(d, x0 + lw / 2, 112 * S, f2segs, f)
+        rich_line(d, x0 + lw / 2, y2, l2segs, f)
         bx = x0 + lw + 18 * S
-        d.rounded_rectangle([bx, 128 * S, bx + bw, 186 * S], radius=12 * S, fill=BLACK)
-        ctext(d, bx + bw / 2, 157 * S, badge, font(40), YEL)
+        d.rounded_rectangle([bx, y2 + 16 * r * S, bx + bw, y2 + 74 * r * S], radius=12 * S, fill=BLACK)
+        ctext(d, bx + bw / 2, y2 + 45 * r * S, badge, fb, YEL)
     else:
-        rich_line(d, (w - 4) * S / 2, 112 * S, l2segs, f)
+        rich_line(d, (w - 4) * S / 2, y2, l2segs, f)
     if sub:
-        rich_line(d, (w - 4) * S / 2, 196 * S, [(sub, False)], font(32, black=False), color=(90, 90, 88))
+        rich_line(d, (w - 4) * S / 2, 196 * r * S, [(sub, False)], font(32, black=False), color=(90, 90, 88))
     return finish(im)
 
 def photo_card(path, w=320, h=400, label=None, badge=None):
@@ -419,12 +421,15 @@ def build():
     P = 1.5
     hook = mk(1.15, head_card, [("커피로 버티는 오후", False)], [("진짜 필요한 건 ", False), ("따로 있어요", True)])
     L.append(E(hook, 0.0, 5.7, 540, tp(hook), anim="none"))
-    ttl = mk(1.15, head_card, [("피곤할 때 액티바이즈가", False)], [("도움 되는 이유 ", False), ("3가지", True)])
-    L.append(E(ttl, 5.7, 74.7, 540, tp(ttl)))
+    TOP2 = 150
+    def tp2(spr): return TOP2 + spr.shape[0] / 2
+    ttl = mk(1.15, head_card, [("액티바이즈가", False)], [("도움 되는 이유 ", False), ("3가지", True)], size=76)
+    L.append(E(ttl, 5.7, 74.7, 540, tp2(ttl)))
+    CY = TOP2 + ttl.shape[0] + 50
     # checklist (left)
     items = [("에너지 대사", 10.9), ("수분 보충", 27.1), ("활력·집중", 38.3)]
     for i, (lb, ta) in enumerate(items):
-        y = 610 + i * 100
+        y = CY + i * 100
         g = mk(1.35, pill, f"이유{i + 1}", 30, bg=GRAY, fg=(120, 120, 118))
         yv = mk(1.35, pill, f"이유{i + 1}  {lb}", 30, bg=YEL)
         L.append(E(g, 10.75, ta, 22 + g.shape[1] / 2, y, anim="none" if i else "pop"))
@@ -452,12 +457,12 @@ def build():
     L.append(E(_c, 69.3, 74.7, 540, 1035))
     L.append(E(mk(1.15, check_row, "영양 + 수분 함께", "o", True), 70.3, 74.7, 540, 1035 + _c.shape[0] + 6))
     pt = mk(1.15, head_card, [("겨울 한정", False)], [("뱅쇼 맛 ", False), ("액티 펀치", True)], badge="NEW")
-    L.append(E(pt, 74.75, 85.7, 540, tp(pt)))
+    L.append(E(pt, 74.75, 85.7, 540, tp2(pt)))
     pc = mk(1.25, photo_card, "prod_punch.jpg", 330, 450, "액티 펀치", badge="5+1")
     L.append(E(pc, 75.0, 85.7, 845, 870))
     L.append(E(mk(1.35, pill, "5+1 프로모션 놓치지 마세요", 36, bg=YEL), 82.3, 85.7, 540, 1175))
     cta = mk(1.15, head_card, [("궁금한 점은", False)], [("편하게 ", True), ("물어보세요", False)], sub="은지에게 문의하세요")
-    L.append(E(cta, 85.75, 999, 540, tp(cta)))
+    L.append(E(cta, 85.75, 999, 540, tp2(cta)))
     L.append(E(mk(1.25, pill, "010-6660-5750", 40, bg=WHITE, emo="📞"), 86.0, 999, 540, 1525))
     L.append(E(mk(1.25, pill, "은지에게 편하게 문의주세요", 40, bg=YEL, emo="💬"), 86.6, 999, 540, 1627))
     hand = mk(1.5, lambda: finish(emoji("👆", 100)))
