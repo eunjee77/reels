@@ -20,4 +20,5 @@
 Python3, OpenCV, Pillow, ffmpeg, Noto Sans CJK(KR) Black/Bold, Noto Color Emoji
 
 ## 파일
-- `fx_vitamind_ox.py` — 2026-12-12 비타민D OX 퀴즈 영상 (첫 버전, 템플릿으로 사용)
+- `fx_vitamind_ox.py` — 2026-12-12 비타민D OX 퀴즈 영상 (퀴즈형 템플릿)
+- `fx_activize.py` — 2026-12-12 액티바이즈 이유 3가지 영상 (이유 N가지형 템플릿: 고정 제목·왼쪽 체크리스트·오른쪽 사진 카드). 제품 사진은 prod_activize.png·prod_punch.jpg 이름으로 같은 폴더에 두고 실행
