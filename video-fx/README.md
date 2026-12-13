@@ -24,3 +24,4 @@ Python3, OpenCV, Pillow, ffmpeg, Noto Sans CJK(KR) Black/Bold, Noto Color Emoji
 - `fx_vitamind_ox.py` — 2026-12-12 비타민D OX 퀴즈 영상 (퀴즈형 템플릿)
 - `fx_activize.py` — 2026-12-12 액티바이즈 이유 3가지 영상 (이유 N가지형 템플릿: 고정 제목·왼쪽 체크리스트·오른쪽 사진 카드). 제품 사진은 prod_activize.png·prod_punch.jpg 이름으로 같은 폴더에 두고 실행
 - `fx_story.py` — 2026-12-13 PM 시작한 이유 1편 (체험 스토리형: 고정 시리즈 제목+N편 배지·체험 안내 문구·오른쪽 카드·자막 위 태그·다음 편 예고). 사진은 prod_restorate.jpg·nails.jpg
+- `fx_story_kinetic.py` — 2026-12-13 PM 시작한 이유 1편 v3 (요즘 유행형: 상자 없는 흰 글씨+검은 테두리 키네틱 자막·노란 강조 1단어, 이모지 스티커, 기울어진 폴라로이드 사진 슬라이드인, 포인트 장면 줌인, 0~3초 큰 제목→작은 시리즈 라벨). 첫 화면 제목은 y 270 이상(썸네일 안전구역)
