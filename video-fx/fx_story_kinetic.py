@@ -508,55 +508,54 @@ def polaroid(path, w=380, cap=None, rot=-6):
 def chip(t, size=34):
     return pill(t, size, bg=BLACK, fg=YEL, outline=False)
 
-ZOOMS = [(19.8, 22.2), (51.05, 53.4)]
+ZOOMS = [(22.8, 25.0), (53.5, 55.8)]
 
 def build():
     L = []
-    UP = 445   # kinetic text zone center (above head, inside thumbnail safe zone)
+    UP = 445
     def kin(lines, t0, t1, cy=UP, size=86, gap=1.08, stagger=0.18, anim="pop"):
         sps = [mk(1.0, otext, ln, size) for ln in lines]
-        hs = [sp.shape[0] for sp in sps]
         step = size * 1.25 * gap
         top = cy - step * (len(sps) - 1) / 2
         for i, sp in enumerate(sps):
             L.append(E(sp, t0 + i * stagger, t1, 540, top + i * step, anim=anim))
     disc = mk(1.0, small_text, "※ 실제 체험사례이며, 개인의 체질에 따라 결과는 다를 수 있어요", 28)
     L.append(E(disc, 0.0, 999, 30 + disc.shape[1] / 2, 262, anim="none"))
-    # hook (thumbnail frame, hard cut)
     kin([[("샵 원장이 PM을", False)], [("시작한 ", False), ("이유", True)]], 0.0, 3.0, cy=430, size=112, stagger=0, anim="none")
     c = mk(1.0, chip, "PM 시작한 이유 · 1편", 34)
     L.append(E(c, 3.0, 999, 30 + c.shape[1] / 2, 318))
-    L.append(E(mk(1.0, sticker, "🌙", 150, 12), 0.2, 4.2, 900, 760))
-    for i, (t, ts) in enumerate([("늘 피곤", 4.4), ("머리카락 얇아짐", 5.4), ("손톱 약해짐", 6.6)]):
-        sp = mk(1.0, otext, [(t, i == 0)], 74)
-        L.append(E(sp, ts, 8.0, 540, 400 + i * 95))
-    L.append(E(mk(1.0, sticker, "😩", 140, -10), 4.4, 8.0, 900, 780))
-    kin([[("미네랄", True), ("이 부족해도", False)], [("그럴 수 있어요", False)]], 8.1, 12.9)
-    L.append(E(mk(1.0, polaroid, "prod_restorate.jpg", 400, "리스토레이트", -6), 10.5, 17.4, 860, 820, anim="slide"))
-    kin([[("이거 먹는다고", False)], [("달라지겠어?", True)]], 13.0, 17.4)
-    L.append(E(mk(1.0, sticker, "🤔", 140, 8), 13.2, 17.4, 190, 760))
-    kin([[("가격 부담 ", False), ("없음", True)]], 17.5, 19.7, size=96)
-    L.append(E(mk(1.0, sticker, "👍", 140, -8), 17.6, 19.7, 190, 760))
-    kin([[("한번", False)], [("먹어보지 뭐!", True)]], 19.8, 22.2, cy=470, size=128, stagger=0.1, anim="slam")
-    kin([[("처음 1~2달은", False)], [("큰 변화 ", True), ("없었어요", False)]], 22.3, 29.2)
-    L.append(E(mk(1.0, sticker, "⏳", 140, 10), 22.5, 29.2, 900, 780))
-    kin([[("왜 먹는지 ✔", False)], [("어떻게 먹는지 ✔", False)]], 29.4, 32.9, stagger=2.4)
-    kin([[("알고 나서", False)], [("제대로", True), (" 챙겨 먹기", False)]], 33.0, 37.4)
-    L.append(E(mk(1.0, sticker, "✅", 130, -8), 29.5, 37.4, 900, 780))
-    kin([[("어느 날 문득", False)], [("알게 된 변화", True)]], 37.5, 45.2)
-    L.append(E(mk(1.0, sticker, "💡", 150, 10), 37.7, 45.2, 900, 770))
-    kin([[("네일도 못 하던", False)]], 45.3, 47.5, size=90)
-    kin([[("손톱이 ", False), ("단단해졌어요", True)]], 47.6, 51.0, size=90)
-    L.append(E(mk(1.0, polaroid, "nails.jpg", 380, "단단해진 손톱", 7), 45.4, 51.0, 855, 840, anim="slide"))
-    kin([[("어, 이게", False)], [("뭐지?!", True)]], 51.05, 53.4, cy=470, size=140, stagger=0.1, anim="slam")
-    L.append(E(mk(1.0, sticker, "👀", 150, -10), 51.2, 53.4, 190, 800))
-    kin([[("그 궁금증이", False)], [("두 번째 일", True), ("로", False)]], 53.6, 59.7)
-    L.append(E(mk(1.0, sticker, "💼", 140, 8), 53.8, 59.7, 900, 780))
-    kin([[("2편에서 계속 ", False), ("▶", True)]], 59.8, 999, cy=460, size=120, anim="slam")
+    L.append(E(mk(1.0, sticker, "🌙", 150, 12), 0.2, 4.8, 900, 760))
+    for i, (t, ts) in enumerate([("늘 피곤", 5.4), ("머리카락 얇아짐", 6.4), ("손톱 약해짐", 7.4)]):
+        L.append(E(mk(1.0, otext, [(t, i == 0)], 74), ts, 9.2, 540, 400 + i * 95))
+    L.append(E(mk(1.0, sticker, "😩", 140, -10), 5.4, 9.2, 900, 780))
+    kin([[("미네랄", True), ("이 부족해도", False)], [("그럴 수 있어요", False)]], 9.3, 11.7)
+    L.append(E(mk(1.0, polaroid, "prod_restorate.jpg", 400, "리스토레이트", -6), 11.8, 19.5, 860, 820, anim="slide"))
+    kin([[("솔직히 속으로는…", False)]], 14.1, 16.4, size=90)
+    kin([[("이거 먹는다고", False)], [("달라지겠어?", True)]], 16.5, 19.5)
+    L.append(E(mk(1.0, sticker, "🤔", 140, 8), 14.2, 19.5, 190, 760))
+    kin([[("가격 부담 ", False), ("없음", True)]], 19.6, 22.6, size=96)
+    L.append(E(mk(1.0, sticker, "👍", 140, -8), 19.7, 22.6, 190, 760))
+    kin([[("한번", False)], [("먹어보지 뭐!", True)]], 22.8, 25.9, cy=470, size=128, stagger=0.1, anim="slam")
+    kin([[("처음 1~2달은", False)], [("큰 변화 ", True), ("없었어요", False)]], 26.0, 31.9)
+    L.append(E(mk(1.0, sticker, "⏳", 140, 10), 26.2, 31.9, 900, 780))
+    kin([[("왜 먹는지,", False)], [("어떻게 먹는지", True)]], 32.0, 37.5, stagger=3.0)
+    kin([[("알고 나서", False)], [("제대로", True), (" 챙겨 먹기", False)]], 37.6, 40.4)
+    L.append(E(mk(1.0, sticker, "✅", 130, -8), 32.1, 40.4, 900, 780))
+    kin([[("어느 날 문득", False)], [("알게 된 변화", True)]], 40.5, 48.6)
+    L.append(E(mk(1.0, sticker, "💡", 150, 10), 40.7, 48.6, 900, 770))
+    kin([[("네일도 못 하던", False)]], 48.8, 50.9, size=90)
+    kin([[("손톱이 ", False), ("단단해졌어요", True)]], 51.0, 53.4, size=90)
+    L.append(E(mk(1.0, polaroid, "nails.jpg", 380, "단단해진 손톱", 7), 48.9, 53.4, 855, 840, anim="slide"))
+    kin([[("어, 이게", False)], [("뭐지?!", True)]], 53.5, 58.2, cy=470, size=140, stagger=0.1, anim="slam")
+    L.append(E(mk(1.0, sticker, "👀", 150, -10), 53.7, 58.2, 190, 800))
+    kin([[("그 궁금증이", False)], [("두 번째 일", True), ("로", False)]], 58.3, 61.7)
+    kin([[("샵 원장인 제가", False)], [("왜 이 일까지?", True)]], 61.8, 63.4)
+    L.append(E(mk(1.0, sticker, "💼", 140, 8), 58.4, 63.4, 900, 780))
+    kin([[("2편에서 계속 ", False), ("▶", True)]], 63.5, 999, cy=460, size=120, anim="slam")
     fp = mk(1.0, pill, "팔로우하고 다음 편 보기", 52, bg=YEL, emo="👉")
-    L.append(E(fp, 60.3, 999, 540, 1290 - fp.shape[0] / 2))
+    L.append(E(fp, 64.0, 999, 540, 1395 - fp.shape[0] / 2))
     hand = mk(1.3, lambda: finish(emoji("👆", 100)))
-    L.append(E(hand, 60.8, 999, 950, 1300, bob=True))
+    L.append(E(hand, 64.5, 999, 950, 1400, bob=True))
     return L
 
 REDS = []
