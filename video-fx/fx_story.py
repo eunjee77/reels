@@ -54,7 +54,8 @@ def finish(im):
 
 def ctext(d, cx, cy, text, f, fill):
     b = f.getbbox(text)
-    d.text((cx - (b[0] + b[2]) / 2, cy - (b[1] + b[3]) / 2), text, font=f, fill=fill)
+    band = f.getbbox("가나다라")
+    d.text((cx - (b[0] + b[2]) / 2, cy - (band[1] + band[3]) / 2), text, font=f, fill=fill)
 
 def mk(k, fn, *a, **kw):
     global K
@@ -151,19 +152,31 @@ def big_o():
 
 def pill(text, size=40, bg=YEL, fg=BLACK, emo=None, outline=True):
     f = font(size)
-    ew = 0
+    lines = text.split("\n")
     em = emoji(emo, int(size * 1.05)) if emo else None
-    if em: ew = em.width + 12 * S
-    w = (tw(text, f) + ew) // S + 56; h = int(size * 1.7) + 14
+    ew = em.width + 14 * S if em else 0
+    asc_box = f.getbbox("가나다라Ag")
+    gh = asc_box[3] - asc_box[1]            # glyph height (S units)
+    lh = int(gh * 1.45)
+    tw_max = max(tw(l, f) for l in lines)
+    padx, pady = int(size * 0.75) * S, int(size * 0.42) * S
+    w = (tw_max + ew + 2 * padx) // S + 12
+    h = (gh + lh * (len(lines) - 1) + 2 * pady) // S + 14
     im, d = canvas(w, h)
-    shadow_box(d, [4 * S, 4 * S, (w - 8) * S, (h - 10) * S], ((h - 14) // 2) * S, bg, outline=BLACK if outline else None, ow=4 * S)
+    r = min((h - 14) // 2, 40) if len(lines) > 1 else (h - 14) // 2
+    shadow_box(d, [4 * S, 4 * S, (w - 8) * S, (h - 10) * S], r * S, bg, outline=BLACK if outline else None, ow=4 * S)
     cx = (w - 4) * S / 2; cy = (h - 6) * S / 2
-    content = tw(text, f) + ew
-    x = cx - content / 2
+    block = gh + lh * (len(lines) - 1)
+    top = cy - block / 2
+    x0 = cx - (tw_max + ew) / 2
     if em:
-        im.alpha_composite(em, (int(x), int(cy - em.height / 2)))
-        x += ew
-    ctext(d, x + tw(text, f) / 2, cy, text, f, fg)
+        im.alpha_composite(em, (int(x0), int(cy - em.height / 2)))
+    for i, l in enumerate(lines):
+        lc = top + i * lh + gh / 2
+        lx = x0 + ew + tw_max / 2 if not em else x0 + ew + tw(l, f) / 2
+        b_ = f.getbbox(l)
+        # center horizontally by glyph box, vertically by common glyph band so lines align
+        d.text((lx - (b_[0] + b_[2]) / 2, lc - (asc_box[1] + asc_box[3]) / 2), l, font=f, fill=fg)
     return finish(im)
 
 def info_card(title, items, w=900, h=300, title_hl=None, card_bg=WHITE):
@@ -280,11 +293,19 @@ def ggultip():
 
 def big_word(t, size=150):
     f = font(size)
-    b = f.getbbox(t)
-    w = (b[2] - b[0]) // S + 80; h = (b[3] - b[1]) // S + 70
+    lines = t.split("\n")
+    band = f.getbbox("가나다라Ag")
+    gh = band[3] - band[1]; lh = int(gh * 1.25)
+    tw_max = max(tw(l, f) for l in lines)
+    block = gh + lh * (len(lines) - 1)
+    w = tw_max // S + 90; h = block // S + 80
     im, d = canvas(w, h)
     shadow_box(d, [10 * S, 10 * S, (w - 14) * S, (h - 18) * S], 24 * S, YEL, outline=BLACK, ow=7 * S)
-    d.text(((w - 4) * S / 2 - (b[0] + b[2]) / 2, (h - 8) * S / 2 - (b[1] + b[3]) / 2), t, font=f, fill=BLACK)
+    cx = (w - 4) * S / 2; cy = (h - 8) * S / 2
+    top = cy - block / 2
+    for i, l in enumerate(lines):
+        b_ = f.getbbox(l)
+        d.text((cx - (b_[0] + b_[2]) / 2, top + i * lh + gh / 2 - (band[1] + band[3]) / 2), l, font=f, fill=BLACK)
     return finish(im)
 
 def check_row(left, mark, good):
@@ -384,20 +405,22 @@ def photo_card(path, w=320, h=400, label=None, badge=None):
         im = big
     return finish(im)
 
-def emo_card(em, l1, l2=None, w=320, h=340):
+def emo_card(em, l1, l2=None, w=400, h=430):
     im, d = canvas(w, h)
     shadow_box(d, [8 * S, 8 * S, (w - 12) * S, (h - 16) * S], 24 * S, WHITE, outline=BLACK, ow=5 * S)
-    e = emoji(em, 130)
-    im.alpha_composite(e, (int((w - 4) * S / 2 - e.width / 2), 34 * S))
-    f = font(36)
+    e = emoji(em, 140)
+    cx = (w - 4) * S / 2
+    im.alpha_composite(e, (int(cx - e.width / 2), 30 * S))
+    f = font(50)
+    ctext(d, cx, 228 * S, l1, f, BLACK)
     if l2:
-        ctext(d, (w - 4) * S / 2, 214 * S, l1, f, BLACK)
-        f2 = font(30)
-        lw = tw(l2, f2) + 28 * S
-        d.rounded_rectangle([(w - 4) * S / 2 - lw / 2, 248 * S, (w - 4) * S / 2 + lw / 2, 298 * S], radius=10 * S, fill=YEL)
-        ctext(d, (w - 4) * S / 2, 273 * S, l2, f2, BLACK)
-    else:
-        rich_line(d, (w - 4) * S / 2, 200 * S, [(l1, True)], f)
+        f2 = font(42)
+        lw = tw(l2, f2) + 36 * S
+        y0, y1 = 280 * S, 352 * S
+        d.rounded_rectangle([cx - lw / 2, y0, cx + lw / 2, y1], radius=12 * S, fill=YEL)
+        band = f2.getbbox("가나다라")
+        b_ = f2.getbbox(l2)
+        d.text((cx - (b_[0] + b_[2]) / 2, (y0 + y1) / 2 - (band[1] + band[3]) / 2), l2, font=f2, fill=BLACK)
     return finish(im)
 
 def reason_pop(n, label):
@@ -426,38 +449,41 @@ def small_text(t, size=26):
 
 def build():
     L = []
-    P = 1.45
-    disc = mk(1.0, small_text, "※ 실제 체험사례이며, 개인의 체질에 따라 결과는 다를 수 있어요")
+    P = 1.0
+    disc = mk(1.0, small_text, "※ 실제 체험사례이며, 개인의 체질에 따라 결과는 다를 수 있어요", 30)
     L.append(E(disc, 0.0, 999, 30 + disc.shape[1] / 2, 112, anim="none"))
     TOP2 = 150
     ttl = mk(1.15, head_card, [("샵 원장이", False)], [("PM을 시작한 ", False), ("이유", True)], badge="1편", size=72)
     L.append(E(ttl, 0.0, 999, 540, TOP2 + ttl.shape[0] / 2, anim="none"))
-    RX, RY, RR = 870, 840, 1056   # right card center / right edge for stacks
-    BY = 1185                      # tag row just above subtitles
-    L.append(E(mk(1.15, emo_card, "🌙", "밤마다 깨는 잠", "통잠을 못 잤어요"), 0.0, 4.2, RX, RY, anim="none"))
+    RX, RY, RR = 850, 850, 1058   # right card center / right edge for stacks
+    BY = 1185
+    BOT = 1290                     # tag bottom edge just above subtitles
+    def tag(spr, t0, t1, anim="pop"):
+        L.append(E(spr, t0, t1, 540, BOT - spr.shape[0] / 2, anim=anim))
+    L.append(E(mk(1.0, emo_card, "🌙", "밤마다 깨는 잠", "통잠을 못 잤어요"), 0.0, 4.2, RX, RY, anim="none"))
     for i, (em, t, ts) in enumerate([("😩", "늘 피곤", 4.4), ("💇‍♀️", "머리카락 얇아짐", 5.4), ("💅", "손톱 약해짐", 6.6)]):
-        sp = mk(1.45, pill, t, 30, bg=WHITE, emo=em)
-        L.append(E(sp, ts, 8.0, RR - sp.shape[1] / 2, 640 + i * 120))
-    L.append(E(mk(P, pill, "미네랄이 부족해도 그럴 수 있어요", 34, bg=WHITE, emo="💬"), 8.1, 12.9, 540, BY))
+        sp = mk(1.0, pill, t, 62, bg=WHITE, emo=em)
+        L.append(E(sp, ts, 8.0, RR - sp.shape[1] / 2, 620 + i * 125))
+    tag(mk(P, pill, "미네랄이 부족해도\n그럴 수 있어요", 66, bg=WHITE, emo="💬"), 8.1, 12.9)
     L.append(E(mk(1.3, photo_card, "prod_restorate.jpg", 340, 330, "리스토레이트"), 10.5, 17.4, RX, RY))
-    L.append(E(mk(P, pill, "이거 먹는다고 달라지겠어?", 34, bg=WHITE, emo="🤔"), 13.0, 17.4, 540, BY))
-    L.append(E(mk(P, pill, "가격 부담 없음", 34, bg=YEL, emo="👍"), 17.5, 19.7, 540, BY))
-    L.append(E(mk(1.0, big_word, "한번 먹어보지 뭐!", 100), 19.8, 22.2, 540, 820, anim="slam"))
-    L.append(E(mk(1.15, emo_card, "⏳", "처음 1~2달", "큰 변화는 없었어요"), 22.3, 29.2, RX, RY))
+    tag(mk(P, pill, "이거 먹는다고\n달라지겠어?", 66, bg=WHITE, emo="🤔"), 13.0, 17.4)
+    tag(mk(P, pill, "가격 부담 없음", 66, bg=YEL, emo="👍"), 17.5, 19.7)
+    L.append(E(mk(1.0, big_word, "한번\n먹어보지 뭐!", 140), 19.8, 22.2, 540, 820, anim="slam"))
+    L.append(E(mk(1.0, emo_card, "⏳", "처음 1~2달", "큰 변화는 없었어요"), 22.3, 29.2, RX, RY))
     for i, (t, ts) in enumerate([("왜 먹는지", 29.4), ("어떻게 먹는지", 31.8)]):
-        sp = mk(1.45, pill, t, 30, bg=YEL, emo="✅")
-        L.append(E(sp, ts, 37.4, RR - sp.shape[1] / 2, 680 + i * 120))
-    L.append(E(mk(P, pill, "알고 나서 제대로 챙겨 먹기", 34, bg=WHITE), 33.0, 37.4, 540, BY))
-    L.append(E(mk(1.15, emo_card, "💡", "어느 날 문득", "알게 된 변화"), 37.5, 45.2, RX, RY))
+        sp = mk(1.0, pill, t, 62, bg=YEL, emo="✅")
+        L.append(E(sp, ts, 37.4, RR - sp.shape[1] / 2, 660 + i * 125))
+    tag(mk(P, pill, "알고 나서\n제대로 챙겨 먹기", 66, bg=WHITE), 33.0, 37.4)
+    L.append(E(mk(1.0, emo_card, "💡", "어느 날 문득", "알게 된 변화"), 37.5, 45.2, RX, RY))
     L.append(E(mk(1.3, photo_card, "nails.jpg", 330, 400, "단단해진 손톱"), 45.3, 51.0, RX - 20, RY + 30))
-    L.append(E(mk(P, pill, "네일도 못 하던 손톱이", 34, bg=YEL, emo="💪"), 47.6, 51.0, 540, BY))
-    L.append(E(mk(1.0, big_word, "어, 이게 뭐지?!", 110), 51.05, 53.4, 540, 820, anim="slam"))
-    L.append(E(mk(1.15, emo_card, "💼", "샵 원장 × PM", "두 번째 일"), 53.6, 59.7, RX, RY))
-    L.append(E(mk(P, pill, "그 궁금증이 두 번째 일로", 34, bg=YEL, emo="✨"), 54.0, 59.7, 540, BY))
-    L.append(E(mk(1.0, big_word, "2편에서 공개", 110), 59.8, 999, 540, 800, anim="slam"))
-    L.append(E(mk(P, pill, "팔로우하고 다음 편 보기", 36, bg=YEL, emo="👉"), 60.3, 999, 540, BY))
+    tag(mk(P, pill, "네일도 못 하던 손톱이", 66, bg=YEL, emo="💪"), 47.6, 51.0)
+    L.append(E(mk(1.0, big_word, "어, 이게\n뭐지?!", 140), 51.05, 53.4, 540, 820, anim="slam"))
+    L.append(E(mk(1.0, emo_card, "💼", "샵 원장 × PM", "두 번째 일"), 53.6, 59.7, RX, RY))
+    tag(mk(P, pill, "그 궁금증이\n두 번째 일로", 66, bg=YEL, emo="✨"), 54.0, 59.7)
+    L.append(E(mk(1.0, big_word, "2편에서 공개", 140), 59.8, 999, 540, 800, anim="slam"))
+    tag(mk(P, pill, "팔로우하고 다음 편 보기", 62, bg=YEL, emo="👉"), 60.3, 999)
     hand = mk(1.4, lambda: finish(emoji("👆", 100)))
-    L.append(E(hand, 60.8, 999, 900, BY + 90, bob=True))
+    L.append(E(hand, 60.8, 999, 960, BOT + 40, bob=True))
     return L
 
 REDS = []
