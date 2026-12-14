@@ -28,3 +28,4 @@ Python3, OpenCV, Pillow, ffmpeg, Noto Sans CJK(KR) Black/Bold, Noto Color Emoji
 - `fx_story_kinetic_ep2.py` — 2026-12-14 PM 시작한 이유 2편 (키네틱 스토리형 + 포토덤프 폴라로이드 4장 + 댓글 유도 버튼). 사진 prod_restorate.jpg·p_zell.jpg·p_beauty.jpg·p_power.jpg
 - `fx_omega.py` — 2026-12-15 오메가3 마이크로솔브 시연 클립 (720x1280 소스용: W,H 바꾸고 1080 기준 배치를 Z배 축소, 얼굴 없는 제품 영상용 키네틱+스티커+줌인)
 - 2026-12-15 기본값 변경(항상 크게): 키네틱 120px·포인트 150px·줄 간격 글자 크기의 1.05배(kin gap=0.84)·스티커 210px·버튼 66px·라벨 44px (1080 기준). fx_omega.py에 반영
+- `fx_spoon.py` (+ `fx_base_720.py`) — 2026-12-15 스푼 보관 꿀팁 (단계형 꿀팁: 0→100% 로딩 바 + STEP 라벨 + 프리즈 프레임 콜아웃(동그라미·라벨, 동작 유지하고 0.6초씩 추가, 오디오는 끝에 무음 패딩) + 300px 큰 이모지). 릴스 메이커 앱의 '0%→100% 로딩'·'프리즈 프레임' 스타일 조합
