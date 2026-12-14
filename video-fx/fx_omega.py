@@ -514,25 +514,25 @@ ZA = (360, 640)
 def build():
     L = []
     Z = 720 / 1080          # layout designed at 1080 wide, scaled to 720
-    def kin(lines, t0, t1, cy=430, size=96, gap=1.08, stagger=0.15, anim="pop"):
+    def kin(lines, t0, t1, cy=430, size=120, gap=0.84, stagger=0.15, anim="pop"):
         sps = [mk(Z, otext, ln, size) for ln in lines]
         step = size * 1.25 * gap * Z
         top = cy * Z - step * (len(sps) - 1) / 2
         for i, sp in enumerate(sps):
             L.append(E(sp, t0 + i * stagger, t1, 360, top + i * step, anim=anim))
-    def stk(em, t0, t1, x, y, rot=8, size=150):
+    def stk(em, t0, t1, x, y, rot=8, size=210):
         L.append(E(mk(Z, sticker, em, size, rot), t0, t1, x * Z, y * Z))
     F, T = False, True
-    kin([[("기름이 물에", F)], [("녹는 기술", T)]], 0.0, 2.45, size=118, stagger=0, anim="none")
+    kin([[("기름이 물에", F)], [("녹는 기술", T)]], 0.0, 2.45, size=150, stagger=0, anim="none")
     kin([[("지용성 영양소", F)], [("빠르게 흡수", T)]], 2.5, 5.4)
-    stk("💧", 2.7, 5.4, 900, 760, 10)
+    stk("💧", 2.7, 5.4, 900, 790, 10)
     kin([[("필요한 때,", F)], [("필요한 곳으로", T)]], 5.5, 8.4)
-    c = mk(Z, chip, "NTC 영양소 전달 개념", 40)
-    L.append(E(c, 5.8, 8.4, 360, 640 * Z))
-    kin([[("업계에서", F)], [("단연 돋보이는", T)]], 8.5, 10.4, size=104, stagger=0.1, anim="slam")
-    kin([[("로켓", T), (" 같은 성장 속도", F)]], 10.5, 99, size=92)
-    stk("🚀", 10.6, 99, 880, 720, -12, 220)
-    cm = mk(Z, pill, "궁금하면 댓글로", 54, bg=YEL, emo="💬")
+    c = mk(Z, chip, "NTC 영양소 전달 개념", 50)
+    L.append(E(c, 5.8, 8.4, 360, 700 * Z))
+    kin([[("업계에서", F)], [("단연 돋보이는", T)]], 8.5, 10.4, size=150, stagger=0.1, anim="slam")
+    kin([[("로켓", T), (" 같은", F)], [("성장 속도", F)]], 10.5, 99)
+    stk("🚀", 10.6, 99, 860, 760, -12, 260)
+    cm = mk(Z, pill, "궁금하면 댓글로", 66, bg=YEL, emo="💬")
     L.append(E(cm, 11.0, 99, 360, 1070))
     return L
 
