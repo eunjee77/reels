@@ -26,3 +26,4 @@ Python3, OpenCV, Pillow, ffmpeg, Noto Sans CJK(KR) Black/Bold, Noto Color Emoji
 - `fx_story.py` — 2026-12-13 PM 시작한 이유 1편 (체험 스토리형: 고정 시리즈 제목+N편 배지·체험 안내 문구·오른쪽 카드·자막 위 태그·다음 편 예고). 사진은 prod_restorate.jpg·nails.jpg
 - `fx_story_kinetic.py` — 2026-12-13 PM 시작한 이유 1편 v3 (요즘 유행형: 상자 없는 흰 글씨+검은 테두리 키네틱 자막·노란 강조 1단어, 이모지 스티커, 기울어진 폴라로이드 사진 슬라이드인, 포인트 장면 줌인, 0~3초 큰 제목→작은 시리즈 라벨). 첫 화면 제목은 y 270 이상(썸네일 안전구역)
 - `fx_story_kinetic_ep2.py` — 2026-12-14 PM 시작한 이유 2편 (키네틱 스토리형 + 포토덤프 폴라로이드 4장 + 댓글 유도 버튼). 사진 prod_restorate.jpg·p_zell.jpg·p_beauty.jpg·p_power.jpg
+- `fx_omega.py` — 2026-12-15 오메가3 마이크로솔브 시연 클립 (720x1280 소스용: W,H 바꾸고 1080 기준 배치를 Z배 축소, 얼굴 없는 제품 영상용 키네틱+스티커+줌인)
