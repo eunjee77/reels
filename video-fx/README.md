@@ -32,3 +32,4 @@ Python3, OpenCV, Pillow, ffmpeg, Noto Sans CJK(KR) Black/Bold, Noto Color Emoji
 - `fx_vlog_morning.py` — 2026-12-15 PM 모닝 루틴 (미니 브이로그형: REC 라벨·체험 안내·머리 위 키네틱(썸네일 안전구역 cy 395)·제품 콜아웃 👉·스푼 숫자 1·2·3 팝·300px 이모지·저장 버튼)
 - `fx_reply_qna.py` — 2026-12-15 PM 고민 답변 (댓글 답장 말풍선 썸네일 + 키네틱(폭 넘치면 자동 축소) + 체크리스트 ①②③ + 300px 이모지 + 줌인 + 저장/캡션 안내 버튼)
 - `fx_recipe_compare.py` — 2026-12-16 엄마vs딸 아침 레시피 (레시피 카드 + 스푼 숫자 카운터 + 2단 비교 카드 + 섭취량 표기 확인 안내 + 키네틱 + 300px 이모지 + 댓글 유도)
+- `fx_night_routine.py` — 2026-12-17 야식 공감→나이트 루틴 (앞부분 키네틱+이모지, 전환 뒤 밤 비네팅·따뜻한 톤·✨ 반짝임·NIGHT ROUTINE 라벨, 흔드는 장면 화면 흔들림, 제품 콜아웃, 굿나잇 엔딩)
