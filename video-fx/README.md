@@ -34,3 +34,4 @@ Python3, OpenCV, Pillow, ffmpeg, Noto Sans CJK(KR) Black/Bold, Noto Color Emoji
 - `fx_recipe_compare.py` — 2026-12-16 엄마vs딸 아침 레시피 (레시피 카드 + 스푼 숫자 카운터 + 2단 비교 카드 + 섭취량 표기 확인 안내 + 키네틱 + 300px 이모지 + 댓글 유도)
 - `fx_night_routine.py` — 2026-12-17 야식 공감→나이트 루틴 (앞부분 키네틱+이모지, 전환 뒤 밤 비네팅·따뜻한 톤·✨ 반짝임·NIGHT ROUTINE 라벨, 흔드는 장면 화면 흔들림, 제품 콜아웃, 굿나잇 엔딩)
 - `fx_product_peek.py` — 2026-12-17 출근 요거트볼 (제품 사진 배경 제거→흰 외곽선 스티커, 화면 끝에서 사선으로 빼꼼 슬라이드+흔들림 Peek 클래스, 완성 장면 3제품 모으기, 상단 키네틱+큰 이모지)
+- `fx_morning_formula.py` — 2026-12-17 아침 공식 기본2+오늘1 (BASIC①②/TODAY+ 칩, 상단 키네틱, 큰 이모지, 흔들기 구간 화면 흔들림, 섭취량 안내 작은 문구)
