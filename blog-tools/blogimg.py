@@ -1,10 +1,17 @@
 """새로운뷰티 블로그 이미지 생성기 (1080x1080, 브랜드 색)"""
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
 import sys, os
 
 BG = (250, 250, 247); INK = (36, 36, 36); GRAY = (232, 232, 229); YEL = (242, 203, 69)
-BLACK = '/usr/share/fonts/opentype/noto/NotoSansCJK-Black.ttc'
-BOLD = '/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc'
+_HERE = os.path.dirname(os.path.abspath(__file__))
+# 2026-12-19 은지 님 요청: 제목 글씨를 ChatGPT 썸네일 기준으로 (두껍고 넓적한 둥근 고딕, 좁은 자간·행간)
+TITLE_FONT = os.path.join(_HERE, 'fonts', 'Pretendard-Black.otf')
+BLACK = TITLE_FONT if os.path.exists(TITLE_FONT) else '/usr/share/fonts/opentype/noto/NotoSansCJK-Black.ttc'
+BOLD = BLACK
+T_STRETCH = 1.22   # 제목 가로 늘림(지피티 썸네일처럼 넓적하게)
+T_TRACK = -0.01    # 자간(글자 크기 대비) — 좁게
+T_LEAD = 1.12      # 행간(글자 크기 대비) — 좁게
+T_MAXW = 980       # 제목 최대 폭(좌우 50px 여백)
 import json
 CHAR = os.environ.get('CHAR_DIR', '/mnt/user-data/uploads/비포에프터/치비캐릭터/')
 try:
@@ -27,7 +34,46 @@ STROKE = 7     # 제목 글자 흰 테두리(그림과 겹쳐도 잘 보이게) 
 
 
 def font(p, size):
-    return ImageFont.truetype(p, size, index=1)
+    return ImageFont.truetype(p, size, index=1 if p.endswith('.ttc') else 0)
+
+
+def title_mask(t, size):
+    """제목 한 줄을 넓적하게 늘리고 자간을 좁힌 글자 모양(L 마스크)으로"""
+    f = font(BLACK, size)
+    tmp = ImageDraw.Draw(Image.new('L', (8, 8)))
+    tr = T_TRACK * size
+    W = int(sum(tmp.textlength(c, font=f) for c in t) + tr * max(len(t) - 1, 0) + size)
+    m = Image.new('L', (W, int(size * 1.6)), 0); dm = ImageDraw.Draw(m)
+    x = size / 2
+    for c in t:
+        dm.text((x, size * 0.2), c, font=f, fill=255)
+        x += dm.textlength(c, font=f) + tr
+    asc = font(BLACK, size).getbbox('가')  # 글자 높이 기준(줄마다 위치가 흔들리지 않게)
+    top = int(size * 0.2 + asc[1]); bot = int(size * 0.2 + asc[3])
+    bb = m.getbbox() or (0, 0, 1, 1)
+    m = m.crop((bb[0], min(top, bb[1]), bb[2], max(bot, bb[3])))  # 쉼표·물음표 꼬리 안 잘리게
+    return m.resize((max(1, int(m.width * T_STRETCH)), m.height), Image.LANCZOS)
+
+
+def fit_title(lines, size, maxw=T_MAXW):
+    while size > 40:
+        if max(title_mask(t, size).width for t in lines) <= maxw:
+            return size
+        size -= 4
+    return size
+
+
+def draw_title(img, cx, y, t, size, ink=INK, stroke=True):
+    """제목 줄을 img 위 (cx 가운데, y 위쪽)에 그림. stroke=True면 흰 테두리"""
+    m = title_mask(t, size)
+    x = int(cx - m.width / 2)
+    if stroke:
+        pad = STROKE
+        big = Image.new('L', (m.width + pad * 2, m.height + pad * 2), 0); big.paste(m, (pad, pad))
+        big = big.filter(ImageFilter.MaxFilter(pad * 2 + 1))
+        img.paste(BG, (x - pad, int(y) - pad), big)
+    img.paste(ink, (x, int(y)), m)
+    return m.width, m.height
 
 
 def fit_font(d, lines, path, start, maxw):
@@ -93,8 +139,8 @@ def paste_char(img, name, box_h, cx, bottom):
 def thumb(out, title_lines, banner, char, char_h=None, prop=None, side=None):
     """썸네일: 캐릭터를 크게 깔고 제목을 위에 겹쳐 올림(제목은 흰 테두리)"""
     img = Image.new('RGB', (S, S), BG); d = ImageDraw.Draw(img)
-    tmp = ImageDraw.Draw(Image.new('RGB', (S, S)))
-    y_end = title_block(tmp, SAFE_TOP - 20, title_lines, banner, size=136)
+    tmp = ImageDraw.Draw(Image.new('RGB', (S, S), BG))
+    y_end = title_block(tmp, 40, title_lines, banner, size=166)
     top = y_end - 25                             # 배너 아래 여백과 살짝 겹치게(얼굴은 가리지 않음)
     if not prop:
         cx = S / 2 if not side else (S * 0.36 if side == 'left' else S * 0.64)
@@ -104,7 +150,7 @@ def thumb(out, title_lines, banner, char, char_h=None, prop=None, side=None):
         paste_top(img, char, top, S * 0.32 if sd == 'left' else S * 0.68, max_w=int(S * 0.56))
         px = (int(S * 0.56), S - 30) if sd == 'left' else (30, int(S * 0.44))
         paste_fit(img, prop, (px[0], y_end + 20, px[1], S - 20), align='bottom')
-    title_block(d, SAFE_TOP - 20, title_lines, banner, size=136)
+    title_block(d, 40, title_lines, banner, size=166)
     img.save(out, quality=92)
 
 
@@ -112,8 +158,12 @@ def checklist(out, title_hi, title_rest, items, char, char_h=None, side=None):
     """자가진단 카드: 제목·카드를 크게 채우고 캐릭터는 카드 가장자리와 살짝 겹치게"""
     side = auto_side(char, side, 'left')
     img = Image.new('RGB', (S, S), BG); d = ImageDraw.Draw(img)
-    fT = font(BLACK, 124)
-    w1, h1, o1 = text_w(d, title_hi, fT); w2, _, _ = text_w(d, ' ' + title_rest, fT)
+    tsz = 124
+    while True:  # 제목이 화면 밖으로 나가지 않게
+        fT = font(BLACK, tsz)
+        w1, h1, o1 = text_w(d, title_hi, fT); w2, _, _ = text_w(d, ' ' + title_rest, fT)
+        if w1 + 56 + w2 <= S - 80 or tsz <= 70: break
+        tsz -= 4
     x = S / 2 - (w1 + 56 + w2) / 2; y = 60
     d.rounded_rectangle((x, y, x + w1 + 56, y + h1 + 30), radius=22, fill=YEL)
     d.text((x + 28, y + 15 - o1), title_hi, font=fT, fill=INK)
@@ -153,16 +203,23 @@ def paste_fit(img, name, box, align='center'):
 
 
 def title_block(d, y, title_lines, banner=None, size=118):
-    """굵은 제목(행간 좁게) + 노란 배너. 화면 안전구역 안에서 자동 크기 조절"""
-    maxw = S - SAFE_X * 2
-    f1, sz = fit_font(d, title_lines, BLACK, size, maxw)
+    """지피티 썸네일 기준 제목: 넓적하고 두꺼운 글씨, 좁은 자간·행간, 배너도 제목과 같은 크기"""
+    img = d._image
+    allw = list(title_lines) + ([banner] if banner else [])
+    sz = fit_title(title_lines, size)
+    bsz = min(sz, fit_title([banner], size, T_MAXW - 60)) if banner else sz  # 배너 글이 길면 배너만 살짝 작게
     for t in title_lines:
-        w, h, off = text_w(d, t, f1)
-        d.text((S / 2 - w / 2, y - off), t, font=f1, fill=INK, stroke_width=STROKE, stroke_fill=BG)
-        y += int(sz * LEAD)
+        _, h = draw_title(img, S / 2, y, t, sz)
+        y += int(sz * T_LEAD)
     if banner:
-        fb, bsz = fit_font(d, [banner], BLACK, sz, maxw - 60)
-        y = banner_line(d, S / 2, y + 14, banner, fb, pad=(30, 12))
+        m = title_mask(banner, bsz)
+        padx, pady = int(bsz * 0.26), int(bsz * 0.20)
+        y0 = y + int(sz * 0.04)
+        x0 = S / 2 - m.width / 2 - padx; x1 = S / 2 + m.width / 2 + padx
+        y1 = y0 + m.height + pady * 2
+        ImageDraw.Draw(img).rounded_rectangle((x0, y0, x1, y1), radius=int((y1 - y0) * 0.32), fill=YEL)
+        draw_title(img, S / 2, y0 + pady, banner, bsz, stroke=False)
+        y = y1
     return y
 
 
@@ -208,7 +265,7 @@ def scene(out, bg, title_lines, banner, char, char_h=None, side=None, box_alpha=
     r = max(S / b.width, S / b.height); b = b.resize((int(b.width * r), int(b.height * r)), Image.LANCZOS)
     b = b.crop(((b.width - S) // 2, (b.height - S) // 2, (b.width - S) // 2 + S, (b.height - S) // 2 + S))
     img.paste(b, (0, 0))
-    tmp = ImageDraw.Draw(Image.new('RGB', (S, S)))
+    tmp = ImageDraw.Draw(Image.new('RGB', (S, S), BG))
     y_end = title_block(tmp, SAFE_TOP - 30, title_lines, banner, size=124)
     side = auto_side(char, side, 'right')
     cx = S * 0.72 if side == 'right' else S * 0.28
