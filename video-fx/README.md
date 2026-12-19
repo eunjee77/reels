@@ -35,3 +35,4 @@ Python3, OpenCV, Pillow, ffmpeg, Noto Sans CJK(KR) Black/Bold, Noto Color Emoji
 - `fx_night_routine.py` — 2026-12-17 야식 공감→나이트 루틴 (앞부분 키네틱+이모지, 전환 뒤 밤 비네팅·따뜻한 톤·✨ 반짝임·NIGHT ROUTINE 라벨, 흔드는 장면 화면 흔들림, 제품 콜아웃, 굿나잇 엔딩)
 - `fx_product_peek.py` — 2026-12-17 출근 요거트볼 (제품 사진 배경 제거→흰 외곽선 스티커, 화면 끝에서 사선으로 빼꼼 슬라이드+흔들림 Peek 클래스, 완성 장면 3제품 모으기, 상단 키네틱+큰 이모지)
 - `fx_morning_formula.py` — 2026-12-17 아침 공식 기본2+오늘1 (BASIC①②/TODAY+ 칩, 상단 키네틱, 큰 이모지, 흔들기 구간 화면 흔들림, 섭취량 안내 작은 문구)
+- `fx_story_bubbles.py` — 2026-12-19 네트워크 시작 이야기 (주변 말 말풍선 폭격 후킹, 입력 중… 말풍선, 흰 질문 카드, 아니요 슬램, 노란 말풍선 감정 포인트, 팔로우 버튼 탭, PM 고지문구)
