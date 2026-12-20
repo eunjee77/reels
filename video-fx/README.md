@@ -37,3 +37,4 @@ Python3, OpenCV, Pillow, ffmpeg, Noto Sans CJK(KR) Black/Bold, Noto Color Emoji
 - `fx_morning_formula.py` — 2026-12-17 아침 공식 기본2+오늘1 (BASIC①②/TODAY+ 칩, 상단 키네틱, 큰 이모지, 흔들기 구간 화면 흔들림, 섭취량 안내 작은 문구)
 - `fx_story_bubbles.py` — 2026-12-19 네트워크 시작 이야기 (주변 말 말풍선 폭격 후킹, 입력 중… 말풍선, 흰 질문 카드, 아니요 슬램, 노란 말풍선 감정 포인트, 팔로우 버튼 탭, PM 고지문구)
 - `fx_teaser_720.py` — 2026-12-19 궁금증 유발 티저 (720x1280·24fps 소스 대응 Z 스케일, 2~4단어 끊어 띄우기, 핵심어 슬램, 정체 숨김→다음 영상 공개, 댓글 유도)
+- `fx_pm_3set.py` — 2026-12-20 PM 3종 세트 소개 (블랙·골드·레드 톤, 질문 카드, 빨간 취소선 반전, 영양제 칩 폭탄+🤯, 제품 빼꼼 스티커, 이유 ①②③ 알약 줄, 문의 버튼 탭). 제품 누끼: assets/activ.png, resto.png, pc.png
