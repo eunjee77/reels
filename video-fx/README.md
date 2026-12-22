@@ -41,3 +41,4 @@ Python3, OpenCV, Pillow, ffmpeg, Noto Sans CJK(KR) Black/Bold, Noto Color Emoji
 - `fx_pm_refuel.py` — 2026-12-21 오후 비상 주유 한 잔 (말풍선 후킹, 손님 칩, 빨간 PASS 도장, 제품 톡 4연발 칩+💥, 빨간 X 반전, 시동/비상 주유 비교 알약)
 - `event_montage.py` + `fx_event_vlog.py` — 2026-12-21 행사 현장 브이로그 (영상 구간·사진 켄번스 줌을 1080x1920 무음 몽타주로 이어 붙인 뒤, 장면마다 2줄 끊어 띄우기 키네틱·핵심어 슬램·PM 고지문구)
 - `body_scan_montage.py` + `fx_body_scan_reveal.py` — 2026-12-21 새로운뷰티 [몸 스캔] (영상 속 기존 자막 지우기, 측정 결과 이미지 카드별 줌·패닝, 반투명 흰 상자 65%+노란 강조, 스캔 줄·진행 바, 수치 하나씩 공개+반전)
+- `speed_montage.py` + `fx_pm_plant_twist.py` — 2026-12-22 흘린 영양제 화분 반전 (구간별 배속·확대로 얼굴 빼기 몽타주, 2줄 끊어 띄우기, 마시는 줄 알았는데 화분 반전, PM 고지문구)
