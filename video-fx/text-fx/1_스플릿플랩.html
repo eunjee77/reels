@@ -4,61 +4,72 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
 /* 글자 바꾸기: 주소 끝에 ?t=바꿀문구 */
-:root{--bg:#242424;--tile:#161616;--tile2:#1e1e1e;--ink:#FAFAF7;--acc:#F2CB45}
-*{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#111}
 body{display:grid;place-items:center}
-.stage{width:min(100vw,100vh);aspect-ratio:1/1;background:var(--bg);display:grid;place-items:center;container-type:size;font-family:Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-weight:900}
-.board{display:flex;gap:1.4cqw;justify-content:center;align-items:center}
-.tile{position:relative;width:var(--w);height:var(--h);perspective:80cqw}
-.tile.space{width:calc(var(--w)*.3)}
-.half{position:absolute;left:0;right:0;height:50%;overflow:hidden;background:var(--tile)}
-.half.top,.half.ftop{top:0;border-radius:1.4cqw 1.4cqw 0 0;background:var(--tile2)}
-.half.bot,.half.fbot{bottom:0;border-radius:0 0 1.4cqw 1.4cqw}
-.c{position:absolute;left:0;right:0;height:200%;display:flex;align-items:center;justify-content:center;color:var(--ink);font-size:var(--fs);line-height:1;white-space:nowrap}
-.top .c,.ftop .c{top:0}
-.bot .c,.fbot .c{top:-100%}
-.acc .c{color:var(--acc)}
-.ftop{transform-origin:bottom center;z-index:3;backface-visibility:hidden}
-.fbot{transform-origin:top center;z-index:3;backface-visibility:hidden;transform:rotateX(90deg)}
-.ftop.go{animation:ft .13s ease-in forwards}
-.fbot.go{animation:fb .13s .13s ease-out forwards}
-@keyframes ft{from{transform:rotateX(0)}to{transform:rotateX(-90deg);filter:brightness(.55)}}
-@keyframes fb{from{transform:rotateX(90deg);filter:brightness(.55)}to{transform:rotateX(0)}}
-.tile:not(.space)::after{content:"";position:absolute;left:0;right:0;top:50%;height:.35cqw;margin-top:-.175cqw;background:#000;z-index:4}
-@media (prefers-reduced-motion:reduce){.ftop.go,.fbot.go{animation:none}}
+canvas{width:min(100vw,100vh);height:min(100vw,100vh);display:block}
 </style></head><body>
-<div class="stage"><div class="board" id="b"></div></div>
+<canvas id="cv" width="1080" height="1080"></canvas>
 <script>
 {
 const TEXT=new URLSearchParams(location.search).get('t')||'서울 → 제주';
 const POOL=[...'가나다라마바사아자차카타파하서울제주부산대전광주인천ABCDEFGHJKLMNPRSTUVWXYZ0123456789'];
-const chars=[...TEXT],b=document.getElementById('b'),stage=document.querySelector('.stage');
-const nTiles=chars.filter(c=>c!==' ').length+chars.filter(c=>c===' ').length*.3;
-const w=Math.min(15,(90-1.4*(chars.length-1))/nTiles);
-stage.style.setProperty('--w',w+'cqw');stage.style.setProperty('--h',w*1.4+'cqw');stage.style.setProperty('--fs',w*.78+'cqw');
-const tiles=chars.map(c=>{
-  const t=document.createElement('div');t.className='tile'+(c===' '?' space':'')+(c==='→'?' acc':'');
-  if(c!==' ')t.innerHTML=['top','bot','ftop','fbot'].map(k=>`<div class="half ${k}"><div class="c"></div></div>`).join('');
-  b.appendChild(t);t.cur=' ';return t});
-const q=(t,k)=>t.querySelector('.'+k+' .c');
-function flip(t,ch){
-  if(t.classList.contains('space'))return;
-  const old=t.cur;t.cur=ch;
-  const ft=t.querySelector('.ftop'),fb=t.querySelector('.fbot');
-  q(t,'ftop').textContent=old;q(t,'top').textContent=ch;
-  q(t,'fbot').textContent=ch;q(t,'bot').textContent=old;
-  ft.classList.remove('go');fb.classList.remove('go');void ft.offsetWidth;ft.classList.add('go');fb.classList.add('go');
-  clearTimeout(t.tm);t.tm=setTimeout(()=>{q(t,'bot').textContent=ch},260);
+const BG='#242424',TOP='#1f1f1f',BOT='#171717',INK='#FAFAF7',ACC='#F2CB45';
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),S=1080;
+const chars=[...TEXT];
+const units=chars.reduce((a,c)=>a+(c===' '?.3:1),0),gap=16;
+const tw=Math.min(160,(S*0.9-gap*(chars.length-1))/units),th=tw*1.4,fs=tw*.78;
+const totalW=chars.reduce((a,c)=>a+(c===' '?tw*.3:tw),0)+gap*(chars.length-1);
+let x=(S-totalW)/2;
+const tiles=chars.map(c=>{const w=c===' '?tw*.3:tw;const t={x,w,space:c===' ',acc:c==='→',cur:' ',next:' ',p:1,q:[]};x+=w+gap;return t});
+const y0=(S-th)/2,split=y0+th/2;
+let cy=0;
+function font(){ctx.font=`900 ${fs}px Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif`;const m=ctx.measureText('가');cy=split+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h)}
+function half(t,ch,top,sy,shade){
+  ctx.save();
+  ctx.beginPath();ctx.rect(t.x,top?y0:split,t.w,th/2);ctx.clip();
+  ctx.translate(0,split);ctx.scale(1,sy);ctx.translate(0,-split);
+  rr(t.x,y0,t.w,th,14);ctx.fillStyle=top?TOP:BOT;ctx.fill();
+  ctx.fillStyle=t.acc?ACC:INK;ctx.textAlign='center';ctx.textBaseline='alphabetic';
+  ctx.fillText(ch,t.x+t.w/2,cy);
+  if(shade>0){ctx.fillStyle=`rgba(0,0,0,${shade})`;ctx.fillRect(t.x,y0,t.w,th)}
+  ctx.restore();
+}
+const FLIP=0.24;
+function draw(dt){
+  ctx.fillStyle=BG;ctx.fillRect(0,0,S,S);
+  for(const t of tiles){
+    if(t.space)continue;
+    if(t.p>=1&&t.q.length){t.next=t.q.shift();t.p=0}
+    if(t.p<1){t.p=Math.min(1,t.p+dt/FLIP);if(t.p>=1)t.cur=t.next}
+    if(t.p>=1){half(t,t.cur,true,1,0);half(t,t.cur,false,1,0)}
+    else{
+      half(t,t.next,true,1,0);half(t,t.cur,false,1,0);
+      const c=Math.cos(Math.PI*t.p);
+      if(c>0)half(t,t.cur,true,c,(1-c)*.5);else half(t,t.next,false,-c,(1+c)*.5);
+    }
+    ctx.fillStyle='#000';ctx.fillRect(t.x,split-2,t.w,4);
+  }
 }
 const rnd=()=>POOL[Math.floor(Math.random()*POOL.length)];
-function run(){
-  chars.forEach((c,i)=>{const t=tiles[i];if(c===' ')return;let n=4+i*2;
-    const step=()=>{if(n-->0){flip(t,rnd());setTimeout(step,280)}else flip(t,c)};setTimeout(step,i*90)});
-  const settle=(4+chars.length*2)*280+chars.length*90;
-  setTimeout(()=>tiles.forEach((t,i)=>setTimeout(()=>flip(t,' '),i*70)),settle+1800);
-  setTimeout(run,settle+2700);
+let clock=0,events=[];
+function schedule(){
+  events=[];const base=clock;
+  tiles.forEach((t,i)=>{if(t.space)return;const n=4+i*2;
+    for(let k=0;k<n;k++)events.push([base+i*.09+k*.28,t,rnd()]);
+    events.push([base+i*.09+n*.28,t,chars[i]])});
+  const settle=(4+chars.length*2)*.28+chars.length*.09;
+  tiles.forEach((t,i)=>{if(!t.space)events.push([base+settle+1.8+i*.07,t,' '])});
+  events.push([base+settle+2.8,null,null]);
 }
-document.fonts.ready.then(()=>setTimeout(run,300));
+let last=null;
+function frame(ms){
+  const now=ms/1000,dt=last===null?0:Math.min(.05,now-last);last=now;clock+=dt;
+  while(events.length&&events[0][0]<=clock){const e=events.shift();if(!e[1]){schedule();break}e[1].q.push(e[2])}
+  events.sort((a,b)=>a[0]-b[0]);
+  draw(dt);requestAnimationFrame(frame);
+}
+const start=()=>{font();clock=0;schedule();events.sort((a,b)=>a[0]-b[0]);requestAnimationFrame(frame)};
+Promise.race([document.fonts.load(`900 64px Pretendard`,'가'),new Promise(r=>setTimeout(r,1500))]).then(start,start);
 }
 </script></body></html>
