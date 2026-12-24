@@ -3,46 +3,62 @@
 <title>스플릿 플랩 자막</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <style>
-/* 글자 바꾸기: 아래 TEXT 값을 바꾸거나 주소 끝에 ?t=바꿀문구 */
-:root{--bg:#242424;--tile:#151515;--ink:#FAFAF7;--acc:#F2CB45}
+/* 글자 바꾸기: 주소 끝에 ?t=바꿀문구 */
+:root{--bg:#242424;--tile:#161616;--tile2:#1e1e1e;--ink:#FAFAF7;--acc:#F2CB45}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#111}
 body{display:grid;place-items:center}
-.stage{width:min(100vw,100vh);aspect-ratio:1/1;background:var(--bg);display:grid;place-items:center;container-type:size;font-family:Pretendard,sans-serif;font-weight:900}
-.board{display:flex;gap:1.6cqw;flex-wrap:wrap;justify-content:center;padding:6cqw}
-.tile{position:relative;width:14.5cqw;height:20cqw;perspective:60cqw}
-.tile.space{width:4cqw}
-.half{position:absolute;left:0;right:0;height:50%;overflow:hidden;background:var(--tile);color:var(--ink);font-size:13.5cqw;line-height:20cqw;text-align:center}
-.half.top{top:0;border-radius:1.6cqw 1.6cqw 0 0;border-bottom:.3cqw solid #000}
-.half.bot{bottom:0;border-radius:0 0 1.6cqw 1.6cqw}
-.half.bot span{display:block;transform:translateY(-10cqw)}
-.flap{position:absolute;left:0;right:0;top:0;height:50%;overflow:hidden;background:#1d1d1d;color:var(--ink);font-size:13.5cqw;line-height:20cqw;text-align:center;border-radius:1.6cqw 1.6cqw 0 0;transform-origin:bottom;backface-visibility:hidden;z-index:2}
-.flap.go{animation:fl .09s ease-in forwards}
-@keyframes fl{to{transform:rotateX(-90deg);filter:brightness(.5)}}
-.acc .half,.acc .flap{color:var(--acc)}
-.tile::after{content:"";position:absolute;left:-.4cqw;right:-.4cqw;top:50%;height:.4cqw;background:#000;transform:translateY(-50%);z-index:3}
-@media (prefers-reduced-motion:reduce){.flap.go{animation:none}}
+.stage{width:min(100vw,100vh);aspect-ratio:1/1;background:var(--bg);display:grid;place-items:center;container-type:size;font-family:Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-weight:900}
+.board{display:flex;gap:1.4cqw;justify-content:center;align-items:center}
+.tile{position:relative;width:var(--w);height:var(--h);perspective:80cqw}
+.tile.space{width:calc(var(--w)*.3)}
+.half{position:absolute;left:0;right:0;height:50%;overflow:hidden;background:var(--tile)}
+.half.top,.half.ftop{top:0;border-radius:1.4cqw 1.4cqw 0 0;background:var(--tile2)}
+.half.bot,.half.fbot{bottom:0;border-radius:0 0 1.4cqw 1.4cqw}
+.c{position:absolute;left:0;right:0;height:200%;display:flex;align-items:center;justify-content:center;color:var(--ink);font-size:var(--fs);line-height:1;white-space:nowrap}
+.top .c,.ftop .c{top:0}
+.bot .c,.fbot .c{top:-100%}
+.acc .c{color:var(--acc)}
+.ftop{transform-origin:bottom center;z-index:3;backface-visibility:hidden}
+.fbot{transform-origin:top center;z-index:3;backface-visibility:hidden;transform:rotateX(90deg)}
+.ftop.go{animation:ft .13s ease-in forwards}
+.fbot.go{animation:fb .13s .13s ease-out forwards}
+@keyframes ft{from{transform:rotateX(0)}to{transform:rotateX(-90deg);filter:brightness(.55)}}
+@keyframes fb{from{transform:rotateX(90deg);filter:brightness(.55)}to{transform:rotateX(0)}}
+.tile:not(.space)::after{content:"";position:absolute;left:0;right:0;top:50%;height:.35cqw;margin-top:-.175cqw;background:#000;z-index:4}
+@media (prefers-reduced-motion:reduce){.ftop.go,.fbot.go{animation:none}}
 </style></head><body>
 <div class="stage"><div class="board" id="b"></div></div>
 <script>
 {
 const TEXT=new URLSearchParams(location.search).get('t')||'서울 → 제주';
-const POOL='가나다라마바사아자차카타파하서울제주부산대전광주ABCDEFGHJKLMNPRSTUVWXYZ0123456789→';
-const chars=[...TEXT],b=document.getElementById('b');
+const POOL=[...'가나다라마바사아자차카타파하서울제주부산대전광주인천ABCDEFGHJKLMNPRSTUVWXYZ0123456789'];
+const chars=[...TEXT],b=document.getElementById('b'),stage=document.querySelector('.stage');
+const nTiles=chars.filter(c=>c!==' ').length+chars.filter(c=>c===' ').length*.3;
+const w=Math.min(15,(90-1.4*(chars.length-1))/nTiles);
+stage.style.setProperty('--w',w+'cqw');stage.style.setProperty('--h',w*1.4+'cqw');stage.style.setProperty('--fs',w*.78+'cqw');
 const tiles=chars.map(c=>{
   const t=document.createElement('div');t.className='tile'+(c===' '?' space':'')+(c==='→'?' acc':'');
-  if(c!==' ')t.innerHTML='<div class="half top"><span></span></div><div class="half bot"><span></span></div><div class="flap"><span></span></div>';
-  b.appendChild(t);return t});
-function set(t,ch){if(!t.firstChild)return;const top=t.querySelector('.top span'),bot=t.querySelector('.bot span'),fl=t.querySelector('.flap');
-  fl.firstChild.textContent=top.textContent;fl.classList.remove('go');void fl.offsetWidth;fl.classList.add('go');top.textContent=ch;setTimeout(()=>{bot.textContent=ch},90)}
+  if(c!==' ')t.innerHTML=['top','bot','ftop','fbot'].map(k=>`<div class="half ${k}"><div class="c"></div></div>`).join('');
+  b.appendChild(t);t.cur=' ';return t});
+const q=(t,k)=>t.querySelector('.'+k+' .c');
+function flip(t,ch){
+  if(t.classList.contains('space'))return;
+  const old=t.cur;t.cur=ch;
+  const ft=t.querySelector('.ftop'),fb=t.querySelector('.fbot');
+  q(t,'ftop').textContent=old;q(t,'top').textContent=ch;
+  q(t,'fbot').textContent=ch;q(t,'bot').textContent=old;
+  ft.classList.remove('go');fb.classList.remove('go');void ft.offsetWidth;ft.classList.add('go');fb.classList.add('go');
+  clearTimeout(t.tm);t.tm=setTimeout(()=>{q(t,'bot').textContent=ch},260);
+}
 const rnd=()=>POOL[Math.floor(Math.random()*POOL.length)];
 function run(){
-  chars.forEach((c,i)=>{if(c===' ')return;const t=tiles[i];let n=6+i*3;
-    const step=()=>{if(n-->0){set(t,rnd());setTimeout(step,95)}else set(t,c)};setTimeout(step,i*60)});
-  setTimeout(()=>{tiles.forEach(t=>t.firstChild&&set(t,' '))},4200);
-  setTimeout(run,4700);
+  chars.forEach((c,i)=>{const t=tiles[i];if(c===' ')return;let n=4+i*2;
+    const step=()=>{if(n-->0){flip(t,rnd());setTimeout(step,280)}else flip(t,c)};setTimeout(step,i*90)});
+  const settle=(4+chars.length*2)*280+chars.length*90;
+  setTimeout(()=>tiles.forEach((t,i)=>setTimeout(()=>flip(t,' '),i*70)),settle+1800);
+  setTimeout(run,settle+2700);
 }
-tiles.forEach(t=>t.firstChild&&set(t,' '));
 document.fonts.ready.then(()=>setTimeout(run,300));
 }
 </script></body></html>
