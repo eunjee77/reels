@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>리퀴드 필 자막</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
+<style>
+/* 글자 바꾸기: 주소 끝에 ?t=바꿀문구 */
+:root{--bg:#242424;--ink:#FAFAF7;--acc:#F2CB45}
+html,body{margin:0;height:100%;background:#111}
+body{display:grid;place-items:center}
+.stage{width:min(100vw,100vh);aspect-ratio:1/1;background:var(--bg)}
+svg{width:100%;height:100%;display:block}
+text{font-family:Pretendard,sans-serif;font-weight:900}
+</style></head><body>
+<div class="stage"><svg viewBox="0 0 1000 1000" id="s">
+<defs><clipPath id="c"><text id="tc" x="500" y="500" text-anchor="middle" dominant-baseline="central" font-size="220">목표 달성</text></clipPath></defs>
+<text id="to" x="500" y="500" text-anchor="middle" dominant-baseline="central" font-size="220" fill="none" stroke="#FAFAF7" stroke-opacity=".35" stroke-width="5">목표 달성</text>
+<g clip-path="url(#c)">
+<path id="w2" fill="#c9a332"/>
+<path id="w1" fill="#F2CB45"/>
+</g>
+</svg></div>
+<script>
+{
+const TEXT=new URLSearchParams(location.search).get('t')||'목표 달성';
+const tc=document.getElementById('tc'),to=document.getElementById('to'),w1=document.getElementById('w1'),w2=document.getElementById('w2');
+tc.textContent=to.textContent=TEXT;
+function fit(){let fs=220;tc.setAttribute('font-size',fs);to.setAttribute('font-size',fs);
+  const bb=to.getBBox();if(bb.width>900){fs=fs*900/bb.width;tc.setAttribute('font-size',fs);to.setAttribute('font-size',fs)}return to.getBBox()}
+let bb;
+const wave=(y,amp,len,ph)=>{let d=`M0 ${y}`;for(let x=0;x<=1000;x+=20)d+=` L${x} ${y+Math.sin(x/len+ph)*amp}`;return d+' L1000 1000 L0 1000 Z'};
+const ease=p=>p<.5?2*p*p:1-(-2*p+2)**2/2;
+const T=4.5;
+function frame(ms){const t=ms/1000,c=t%T;
+  let lvl;if(c<2.6)lvl=ease(c/2.6);else if(c<3.8)lvl=1;else lvl=1-ease((c-3.8)/.7);
+  const top=bb.y-20,bot=bb.y+bb.height+20,y=bot-(bot-top)*lvl;
+  const amp=lvl>.98?4:14;
+  w1.setAttribute('d',wave(y,amp,60,t*4));w2.setAttribute('d',wave(y-8,amp*1.2,48,-t*3+1));
+  requestAnimationFrame(frame)}
+document.fonts.ready.then(()=>{bb=fit();requestAnimationFrame(frame)});
+}
+</script></body></html>
