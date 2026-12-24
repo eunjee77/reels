@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>얼음 자막</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
+<style>
+/* 글자 바꾸기: 주소 끝에 ?t=바꿀문구 */
+html,body{margin:0;height:100%;background:#0A2747}
+body{display:grid;place-items:center}
+canvas{width:min(100vw,100vh);height:min(100vw,100vh);display:block}
+</style></head><body>
+<canvas id="cv" width="1080" height="1080"></canvas>
+<script>
+{
+const DEFAULT='시원해',DEFAULT_W=900,CYCLE=6.2;
+const Q=new URLSearchParams(location.search);
+const TEXT=Q.get('t')||DEFAULT;
+const S=1080,cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const FF='Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",sans-serif';
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const ss=(a,b,v)=>{v=clamp((v-a)/(b-a));return v*v*(3-2*v)};
+const easeOut=v=>1-Math.pow(1-v,3);
+function mk(w=S,h=S){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+function fitText(weight,maxW,maxH,txt=TEXT){const g=mk(10,10).getContext('2d');g.font=`${weight} 200px ${FF}`;const m=g.measureText(txt);const a=m.actualBoundingBoxAscent||150,d=m.actualBoundingBoxDescent||20;return Math.min(200*maxW/m.width,200*maxH/(a+d))}
+function textMask(weight,fs,cy=S/2,txt=TEXT){const c=mk(),g=c.getContext('2d');g.font=`${weight} ${fs}px ${FF}`;g.textAlign='center';const m=g.measureText(txt);const a=m.actualBoundingBoxAscent,d=m.actualBoundingBoxDescent;const by=cy+(a-d)/2;g.fillStyle='#fff';g.fillText(txt,S/2,by);return{c,g,by,asc:a,des:d,box:{x:S/2-m.width/2,y:by-a,w:m.width,h:a+d}}}
+function tint(src,color,dx=0,dy=0){const c=mk(),g=c.getContext('2d');g.drawImage(src,dx,dy);g.globalCompositeOperation='source-in';g.fillStyle=color;g.fillRect(0,0,S,S);return c}
+function run(setup,draw,cycle){let ok=false;const go=()=>{if(ok)return;ok=true;setup();const t0=performance.now();window.__draw=T=>draw(T%cycle,T);const hold=Q.has('hold');(function loop(now){if(!hold)draw(((now-t0)/1000)%cycle,(now-t0)/1000);requestAnimationFrame(loop)})(t0)};
+const W=DEFAULT_W||900;(document.fonts&&document.fonts.load?document.fonts.load(`${W} 100px Pretendard`,TEXT):Promise.resolve()).then(go,go);setTimeout(go,2500)}
+let bg,M,liquid,frozen,iceLayer,blk,shards=[],cracks=[],stars=[];const R=rng(5);
+function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+function setup(){
+ bg=mk();let g=bg.getContext('2d');const lg=g.createLinearGradient(0,0,0,S);lg.addColorStop(0,'#0A2747');lg.addColorStop(1,'#134A78');g.fillStyle=lg;g.fillRect(0,0,S,S);
+ const fs=fitText(900,820,360);M=textMask(900,fs,S*.5);const b=M.box;
+ liquid=tint(M.c,'#86CDF2');
+ frozen=mk();g=frozen.getContext('2d');g.drawImage(M.c,0,0);g.globalCompositeOperation='source-in';
+ const fg=g.createLinearGradient(0,b.y,0,b.y+b.h);fg.addColorStop(0,'#FFFFFF');fg.addColorStop(.45,'#CFF1FF');fg.addColorStop(1,'#6FC6F2');g.fillStyle=fg;g.fillRect(0,0,S,S);
+ g.globalCompositeOperation='source-atop';g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=2;
+ for(let i=0;i<60;i++){const x=b.x+R()*b.w,y=b.y+R()*b.h,a=R()*Math.PI;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*60,y+Math.sin(a)*60);g.stroke()}
+ g.fillStyle='rgba(40,140,200,.18)';for(let i=0;i<25;i++){const x=b.x+R()*b.w,y=b.y+R()*b.h;g.beginPath();g.moveTo(x,y);g.lineTo(x+40,y+15);g.lineTo(x+10,y+50);g.fill()}
+ blk={x:b.x-60,y:b.y-60,w:b.w+120,h:b.h+120};
+ iceLayer=mk();g=iceLayer.getContext('2d');rr(g,blk.x,blk.y,blk.w,blk.h,40);
+ const bgd=g.createLinearGradient(blk.x,blk.y,blk.x+blk.w,blk.y+blk.h);bgd.addColorStop(0,'rgba(220,245,255,.30)');bgd.addColorStop(1,'rgba(150,215,245,.14)');g.fillStyle=bgd;g.fill();
+ g.lineWidth=4;g.strokeStyle='rgba(255,255,255,.7)';g.stroke();
+ g.fillStyle='rgba(255,255,255,.22)';g.beginPath();g.moveTo(blk.x+30,blk.y+20);g.lineTo(blk.x+220,blk.y+20);g.lineTo(blk.x+30,blk.y+150);g.fill();
+ g.save();g.shadowColor='rgba(170,230,255,.95)';g.shadowBlur=26;g.drawImage(frozen,0,0);g.restore();g.drawImage(tint(M.c,'rgba(255,255,255,.9)'),-2,-3);g.drawImage(frozen,0,0);
+ const C=7,Rw=4,P=[];for(let j=0;j<=Rw;j++){P[j]=[];for(let i=0;i<=C;i++){let x=blk.x+blk.w*i/C,y=blk.y+blk.h*j/Rw;if(i>0&&i<C)x+=(R()-.5)*blk.w/C*.7;if(j>0&&j<Rw)y+=(R()-.5)*blk.h/Rw*.7;P[j][i]=[x,y]}}
+ for(let j=0;j<Rw;j++)for(let i=0;i<C;i++){const a=P[j][i],b2=P[j][i+1],c=P[j+1][i+1],d=P[j+1][i];for(const tri of[[a,b2,c],[a,c,d]]){const cx=(tri[0][0]+tri[1][0]+tri[2][0])/3,cy=(tri[0][1]+tri[1][1]+tri[2][1])/3;
+  shards.push({tri,cx,cy,vx:(cx-S/2)*.9+(R()-.5)*80,vy:-120-R()*220,vr:(R()-.5)*5,d:R()*.15})}}
+ for(let k=0;k<4;k++){let x=blk.x+blk.w*(.2+.6*R()),y=blk.y+blk.h*(.3+.4*R());const pts=[[x,y]];let a=R()*7;for(let i=0;i<9;i++){a+=(R()-.5)*1.4;x+=Math.cos(a)*45;y+=Math.sin(a)*45;pts.push([x,y])}cracks.push(pts)}
+ for(let i=0;i<9;i++)stars.push({x:b.x+R()*b.w,y:b.y+R()*b.h,p:R()*7,s:14+R()*16});
+}
+function star(x,y,s,a){ctx.save();ctx.globalAlpha=a;ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(x,y-s);ctx.quadraticCurveTo(x,y,x+s,y);ctx.quadraticCurveTo(x,y,x,y+s);ctx.quadraticCurveTo(x,y,x-s,y);ctx.quadraticCurveTo(x,y,x,y-s);ctx.fill();ctx.restore()}
+function draw(t){
+ ctx.drawImage(bg,0,0);const SH=4.15;
+ if(t<SH){
+  const f=ss(.35,1.9,t),fy=blk.y+blk.h+10-(blk.h+30)*f;
+  const jag=x=>fy+Math.sin(x*.05)*10+Math.sin(x*.13+1)*7;
+  ctx.save();ctx.globalAlpha=ss(0,.3,t);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(S,0);for(let x=S;x>=0;x-=10)ctx.lineTo(x,jag(x));ctx.clip();ctx.drawImage(liquid,0,0);ctx.restore();
+  ctx.save();ctx.beginPath();ctx.moveTo(0,S);ctx.lineTo(S,S);for(let x=S;x>=0;x-=10)ctx.lineTo(x,jag(x));ctx.clip();ctx.drawImage(iceLayer,0,0);ctx.restore();
+  if(f>0&&f<1){const r=rng(Math.floor(t*12));ctx.fillStyle='rgba(255,255,255,.9)';for(let i=0;i<30;i++){const x=blk.x+r()*blk.w;ctx.beginPath();ctx.arc(x,jag(x)+r()*8,1.5+r()*3,0,7);ctx.fill()}}
+  if(t>1.9)for(const s of stars)star(s.x,s.y,s.s,Math.max(0,Math.sin(t*3+s.p))*.95);
+  const cp=ss(3.45,4.05,t);if(cp>0){ctx.save();ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.shadowColor='rgba(0,40,90,.7)';ctx.shadowBlur=8;ctx.lineJoin='round';rr(ctx,blk.x,blk.y,blk.w,blk.h,40);ctx.clip();
+   for(const c of cracks){const n=(c.length-1)*cp;ctx.beginPath();ctx.moveTo(c[0][0],c[0][1]);for(let i=1;i<=Math.ceil(n);i++){const k=Math.min(1,n-i+1),p=c[i-1],q=c[i];ctx.lineTo(p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k)}ctx.stroke()}ctx.restore()}
+  if(t>3.95){ctx.save();ctx.translate((rng(Math.floor(t*40))()-.5)*10,0);ctx.restore()}
+ }else{
+  for(const s of shards){const dt=Math.max(0,t-SH-s.d);ctx.save();ctx.globalAlpha=1-ss(.8,1.35,dt);
+   ctx.translate(s.cx+s.vx*dt,s.cy+s.vy*dt+1300*dt*dt);ctx.rotate(s.vr*dt);ctx.translate(-s.cx,-s.cy);
+   ctx.beginPath();ctx.moveTo(...s.tri[0]);ctx.lineTo(...s.tri[1]);ctx.lineTo(...s.tri[2]);ctx.closePath();ctx.clip();ctx.drawImage(iceLayer,0,0);
+   ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=3;ctx.stroke();ctx.restore()}
+ }
+}
+run(setup,draw,CYCLE);
+}
+</script></body></html>
