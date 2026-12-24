@@ -43,3 +43,4 @@ Python3, OpenCV, Pillow, ffmpeg, Noto Sans CJK(KR) Black/Bold, Noto Color Emoji
 - `body_scan_montage.py` + `fx_body_scan_reveal.py` — 2026-12-21 새로운뷰티 [몸 스캔] (영상 속 기존 자막 지우기, 측정 결과 이미지 카드별 줌·패닝, 반투명 흰 상자 65%+노란 강조, 스캔 줄·진행 바, 수치 하나씩 공개+반전)
 - `speed_montage.py` + `fx_pm_plant_twist.py` — 2026-12-22 흘린 영양제 화분 반전 (구간별 배속·확대로 얼굴 빼기 몽타주, 2줄 끊어 띄우기, 마시는 줄 알았는데 화분 반전, PM 고지문구)
 - `care_vlog_montage.py` + `fx_pm_care_vlog.py` — 2026-12-23 관리+영양보충 브이로그 (사진·영상 몽타주, 배경 포스터 흐림, 리스토레이트 빼꼼, 인바디 전후 보드+수분 상태 안내, 결과지 전화번호·매장명·QR 가림)
+- `fx_pm_checklist3.py` — 2026-12-24 영양제 사기 전 체크 3가지 (얼굴 안 가리게 위쪽 한 줄씩 체크리스트 + ①②③ 진행 점, ✅, 빨간 ✕, 약 복용자 안내 노란 띠, 식탁 vs 서랍 투표 버튼 탭, 제품 이름표, PM 고지문구)
