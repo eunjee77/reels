@@ -51,3 +51,4 @@ Python3, OpenCV, Pillow, ffmpeg, Noto Sans CJK(KR) Black/Bold, Noto Color Emoji
 - motion/단추_*.html: 주황 단추(구멍 4개) 움직임 4종 — 떨어져 통통·톡 나타나기·굴러 들어오기·내려앉기(그림자 진해짐). 900×900 투명 캔버스, 2초 반복, __draw(초)로 프레임 추출.
 - motion/30~48: 단추 움직임 19종(닦이듯 등장·다섯 개 차례로·스쿼시·예비동작·오버슈트·이즈인아웃·심장박동·진자·공전·물결·감속 회전·원↔네모·동전 뒤집기·1→8 분열·X자 바느질·잔상·터짐·모이기·파문). button_lib.js의 button({x,y,s,rot,sx,sy,a,m,pal})로 다른 그림에도 같은 움직임 적용 가능. 이모티콘·인포그래픽 모션에 활용.
 - fx_pm_sb_sleep_scene.js / _render.py: PM 수면 부스터(SB) 곧 출시 릴스(24.5초, 1080×1920 무음). 캔버스 장면 엔진(draw(t)) → Playwright로 프레임 추출 → ffmpeg. 스플릿 플랩 시계·허브 공전·성분 공·3단계 카드·형광펜 결말 포함.
+- fx_pm_coffee_hook_overlay.js / _render.py: PM 파워칵테일 직접 찍은 영상 이펙트(720×1280). 후킹 상단 카드(54틀 #3) + 단계 알약(①②③) + 리퀴드 필 '아침 한 잔 완성' + CTA. 영상에 박힌 글씨는 고정 마스크+OpenCV inpaint로 지우고 캔버스 PNG 프레임을 overlay.
