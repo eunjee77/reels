@@ -52,8 +52,9 @@ class T:
         return s
 
 def apply_brand(spec):
-    global NAVY, YEL, DARK, WHITE, NOTE, BAND_TXT, PCOL, PCON, CHARS
+    global NAVY, YEL, DARK, WHITE, NOTE, BAND_TXT, PCOL, PCON, CHARS, BAND_A
     b = BR.load(spec)
+    BAND_A = b.get('thumb_band_alpha', 1.0)
     NAVY = b['thumb_band']; BAND_TXT = b['thumb_band_text']; YEL = b['accent']; DARK = b['on_accent']
     WHITE = b['light']; NOTE = b['note_on_light'] if b['thumb_band'] == b['light'] else b['note_on_dark']
     PCOL = b.get('photo_color', 1.0); PCON = b.get('photo_contrast', 1.0); CHARS = b.get('chars_dir')
@@ -77,7 +78,17 @@ def make(spec):
     im = photo(spec['photo'])
     d = ImageDraw.Draw(im)
     # 띠
-    d.rectangle((0, BAND_Y, S, S), fill=NAVY)
+    # 띠: 반투명 + 띠 뒤 사진만 살짝 흐리게 (은지 님 2026-12-27 "배경이 잘려서 답답하지 않되 가독성은 좋게")
+    ba = spec.get('band_alpha', BAND_A)
+    if ba < 1:
+        reg = im.crop((0, BAND_Y, S, S)).filter(ImageFilter.GaussianBlur(spec.get('band_blur', 10)))
+        im.paste(reg, (0, BAND_Y))
+        ov = Image.new('RGBA', im.size, (0, 0, 0, 0)); od = ImageDraw.Draw(ov)
+        od.rectangle((0, BAND_Y, S, S), fill=tuple(NAVY) + (int(255 * ba),))
+        im = Image.alpha_composite(im, ov)
+        d = ImageDraw.Draw(im)
+    else:
+        d.rectangle((0, BAND_Y, S, S), fill=NAVY)
     d.rectangle((0, BAND_Y, S, BAND_Y + 12), fill=YEL)
     # 찌야 (왼쪽, 띠 위로 튀어나오게)
     cdir = spec.get('chars_dir') or CHARS or os.path.join(HERE, 'chars')

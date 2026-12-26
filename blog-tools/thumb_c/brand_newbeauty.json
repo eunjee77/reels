@@ -14,5 +14,6 @@
  "photo_color": 1.0,
  "photo_contrast": 1.0,
  "thumb_band": "#FAFAF7",
- "thumb_band_text": "#242424"
+ "thumb_band_text": "#242424",
+ "thumb_band_alpha": 0.72
 }
