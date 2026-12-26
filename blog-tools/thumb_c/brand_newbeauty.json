@@ -1,0 +1,18 @@
+{
+ "name": "새로운뷰티",
+ "brand_text": "새로운뷰티 · 3D BODY RESET",
+ "chars_dir": "chars_newbeauty",
+ "main": "#242424",
+ "main_deep": "#141414",
+ "accent": "#F2CB45",
+ "on_accent": "#242424",
+ "light": "#FAFAF7",
+ "note_on_dark": "#E8E8E5",
+ "note_on_light": "#6B6B68",
+ "panel": "white",
+ "panel_alpha_min": 200,
+ "photo_color": 1.0,
+ "photo_contrast": 1.0,
+ "thumb_band": "#FAFAF7",
+ "thumb_band_text": "#242424"
+}
