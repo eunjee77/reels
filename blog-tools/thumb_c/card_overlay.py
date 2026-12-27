@@ -3,7 +3,7 @@
 # 사용: python3 card_overlay.py spec.json   spec = {"brand":"brand_newbeauty.json","cards":[{...},{...}]}
 # 카드 하나: {"photo":..,"out":..,"badge":"작은 머리말","title":["1~3줄"],"rows":[["왼쪽","오른쪽"],..],
 #            "checks":["체크 1",..(3~6개)],"body":["설명 1~3줄"],"cta":"버튼 문구(→ 자동)","note":"맨 아래 작은 글씨",
-#            "w":1080,"h":1350, "focus":0.5 (사진 세로 자르기 위치 0=위 1=아래)}
+#            "w":1080,"h":1350, "focus":0.5 (사진 세로 자르기 위치 0=위 1=아래), "top_dark":0.38 (제목 뒤 어둡게, 밝은 사진이면 0.5~0.6)}
 import json, sys, os
 import brand as BR
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
@@ -58,7 +58,7 @@ def make(c, b):
     mask = Image.new('L', (1, h))
     for y in range(h):
         bot = 0 if y < g0 else min(1, (y - g0) / max(1, (by0 - 20 - g0))) ** 0.9 * 0.88
-        top = max(0, 1 - y / (h * 0.42)) * 0.38
+        top = max(0, 1 - y / (h * 0.42)) * c.get('top_dark', 0.38)
         mask.putpixel((0, y), int(255 * max(bot, top)))
     dark = Image.new('RGBA', (w, h), (15, 15, 15, 255)); dark.putalpha(mask.resize((w, h)))
     im = Image.alpha_composite(im, dark)
