@@ -29,7 +29,17 @@ ul.care li{padding:6px 0;border-top:1px solid var(--line)}
 ul.care li:first-child{border-top:0;font-weight:600}
 ul.care li.lab b{display:block}
 .sign{display:flex;gap:16px;align-items:flex-end;margin-top:10px;flex-wrap:wrap}
-.sign canvas{width:260px;max-width:100%;border-bottom:1.5px solid var(--ink)}
+.sign canvas.sig{width:260px;max-width:100%;border-bottom:1.5px solid var(--ink)}
+.blk{break-inside:avoid}
+/* 저장용: 가로로 넓게, 동의 내용은 2단으로 접어 A4 한 장 비율에 가깝게 */
+.wide{position:fixed;left:-12000px;top:0;width:1040px}
+.wide .paper{max-width:none;width:1040px;margin:0;padding:36px 40px;font-size:14.5px;border:0}
+.wide th{width:20%}
+.wide .cols{column-count:2;column-gap:32px}
+.wide .cols h2:first-child{margin-top:0}
+.wide ul.care li.lab{display:grid;grid-template-columns:170px minmax(0,1fr);gap:4px 14px}
+.wide ul.care li.lab b{display:inline}
+.wide .sign{justify-content:flex-end}
 .empty{max-width:520px;margin:18vh auto;padding:0 20px;text-align:center}
 </style>
 </head>
@@ -51,7 +61,7 @@ function decode() {
     visit: `${2000 + b[9]}-${p2(b[10])}-${p2(b[11])}`, name: new TextDecoder().decode(new Uint8Array(b.slice(13, 13 + nameLen))), sig: b.slice(13 + nameLen) };
 }
 function drawSig(cv, sig) {
-  if (sig.length < 4) { cv.remove(); return; }
+  if (!cv) return; if (sig.length < 4) { cv.remove(); return; }
   const W = 520, H = Math.max(60, Math.round(W * sig[0] / 100)); cv.width = W; cv.height = H;
   const x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.strokeStyle = x.fillStyle = '#242424'; x.lineWidth = 3; x.lineCap = x.lineJoin = 'round';
   let st = [];
@@ -64,33 +74,39 @@ function render() {
   const root = document.getElementById('root');
   if (!r) { root.innerHTML = '<div class="empty"><img src="logo.png" alt="SAEROUN BEAUTY" width="120"><p>동의서 사본 QR로 열어 주세요.<br>Please open this page from your consent copy QR code.</p></div>'; return; }
   const t = L[r.lang], u = t.ui; document.documentElement.lang = r.lang;
-  const blk = (title, lines) => `<b>${esc(title)}</b>${ul(lines)}`;
+  root.innerHTML = `<div class="bar"><button id="save">${esc(u.copySave)}</button></div><p class="note">${esc(u.copyNote)}</p>${paperHTML(r)}`;
+  drawSig(root.querySelector('canvas.sig'), r.sig);
+  document.getElementById('save').onclick = async (e) => {
+    const btn = e.currentTarget; btn.disabled = true;
+    const host = document.createElement('div'); host.className = 'wide'; host.innerHTML = paperHTML(r); document.body.appendChild(host);
+    try {
+      drawSig(host.querySelector('canvas.sig'), r.sig);
+      if (!window.html2canvas) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+      const canvas = await html2canvas(host.firstElementChild, { scale: 1.6, backgroundColor: '#ffffff', windowWidth: 1100 });
+      const blob = await new Promise((res) => canvas.toBlob(res, 'image/jpeg', 0.9));
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `SAEROUN-BEAUTY-consent-${r.visit}.jpg`; document.body.appendChild(a); a.click(); a.remove();
+    } catch { alert('Save failed. Please take a screenshot instead. / 저장하지 못했어요. 화면을 캡처해 주세요.'); }
+    host.remove(); btn.disabled = false;
+  };
+}
+function paperHTML(r) {
+  const t = L[r.lang], u = t.ui;
+  const blk = (title, lines) => `<div class="blk"><b>${esc(title)}</b>${ul(lines)}</div>`;
   const picked = ITEM_IDS.filter((i) => r.items.includes(i));
-  root.innerHTML = `<div class="bar"><button id="save">${esc(u.copySave)}</button></div>
-  <p class="note">${esc(u.copyNote)}</p>
-  <div class="paper" id="paper">
+  return `<div class="paper">
     <div class="ph"><img src="logo.png" alt=""><div><h1>${esc(SHOP.en)} · ${esc(u.title)}</h1><small>${esc(u.copyTitle)} · ${esc(SHOP.addr)} · ${esc(SHOP.tel)}</small></div></div>
     <table><tr><th>${esc(u.name)}</th><td>${esc(r.name)}</td></tr><tr><th>${esc(u.visit)}</th><td>${esc(r.visit)}</td></tr>
     <tr><th>${esc(u.steps[1])}</th><td>${esc(picked.map((i) => t.items[i].n).join(', '))}${r.items.includes('smp') && r.areas.length ? ` — ${esc(r.areas.map((k) => t.areas[k]).join(', '))}` : ''}</td></tr></table>
     ${picked.some((i) => t.after[i]) ? `<h2>${esc(u.afterHead)}</h2>${picked.filter((i) => t.after[i]).map((i) => blk(t.items[i].n, t.after[i])).join('')}` : ''}
+    <div class="cols">
     <h2>${esc(u.consentHead)}</h2>${blk(u.commonHead, t.consent.common)}${picked.map((i) => blk(t.items[i].n, t.consent[i])).join('')}<p>☑ ${esc(u.agreeConsent)}</p>
-    <h2>${esc(u.rulesHead)}</h2>${ul(t.rules)}<p>☑ ${esc(u.agreeRules)}</p>
+    <h2>${esc(u.rulesHead)}</h2><div class="blk">${ul(t.rules)}<p>☑ ${esc(u.agreeRules)}</p></div>
     <h2>${esc(u.steps[6])}</h2>
-    <table>${['p1', 'p2', 'p3', 'p4'].map((k, i) => `<tr><td>${esc(t.priv[k].t)}</td><td style="width:24%">${esc(r.priv[i] ? u.yes : u.no)}</td></tr>`).join('')}</table>
+    <table class="blk">${['p1', 'p2', 'p3', 'p4'].map((k, i) => `<tr><td>${esc(t.priv[k].t)}</td><td style="width:24%">${esc(r.priv[i] ? u.yes : u.no)}</td></tr>`).join('')}</table>
+    </div>
     <h2>${esc(u.steps[7])}</h2><p>${esc(u.statement)}</p>
-    <div class="sign"><canvas id="sig"></canvas><div><b>${esc(r.name)}</b><br>${esc(r.signedAt)}</div></div>
+    <div class="sign"><canvas class="sig"></canvas><div><b>${esc(r.name)}</b><br>${esc(r.signedAt)}</div></div>
   </div>`;
-  drawSig(document.getElementById('sig'), r.sig);
-  document.getElementById('save').onclick = async (e) => {
-    const btn = e.currentTarget; btn.disabled = true;
-    try {
-      if (!window.html2canvas) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
-      const canvas = await html2canvas(document.getElementById('paper'), { scale: 2, backgroundColor: '#ffffff' });
-      const blob = await new Promise((res) => canvas.toBlob(res, 'image/jpeg', 0.9));
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `SAEROUN-BEAUTY-consent-${r.visit}.jpg`; document.body.appendChild(a); a.click(); a.remove();
-    } catch { alert('Save failed. Please take a screenshot instead. / 저장하지 못했어요. 화면을 캡처해 주세요.'); }
-    btn.disabled = false;
-  };
 }
 addEventListener('hashchange', render); render();
 </script>
